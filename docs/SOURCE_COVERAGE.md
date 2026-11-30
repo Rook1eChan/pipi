@@ -57,7 +57,7 @@
 | `coding-agent` | Bun 运行时适配 | Bun 下的环境恢复与沙箱 | 二进制发行版 | 24 |
 | `coding-agent` | CLI 启动 | 参数解析、模式选择、首次启动、运行时创建 | 用户入口 | 16 |
 | `coding-agent` | 配置与信任 | 设置分层、项目信任、配置值解析 | 安全与可配置性 | 16 |
-| `coding-agent` | 会话编排 | 把 Agent、会话、工具、扩展、压缩串起来 | 产品级会话对象 | 17 |
+| `coding-agent` | 会话编排 | 把 Agent、会话、工具、扩展、压缩串起来 | 会话核心抽象 | 17 |
 | `coding-agent` | 认证与凭据 | 凭据存储、运行时凭据、认证指引 | 登录与鉴权 | 07 |
 | `coding-agent` | 内置工具 | read/write/edit/bash/ls/grep/find/powershell | Agent 的实际动手能力 | 12 |
 | `coding-agent` | 上下文压缩 | 切点选择、摘要生成、分支摘要 | 长会话继续运行 | 15 |
@@ -71,7 +71,7 @@
 | `coding-agent` | 提示与上下文装载 | 系统提示、AGENTS.md、技能、提示模板 | 模型行为与项目上下文 | 14 |
 | `coding-agent` | 工具输出限制 | 截断、输出累积、diff、文件变更队列、路径约束 | 工具输出的安全与可控 | 12 |
 | `coding-agent` | 工具渲染 | 把工具调用与结果渲染成终端视图 | 工具执行的可视化 | 22 |
-| `coding-agent` | 本地模型接入 | llama.cpp 本地 provider 与 UI | 离线模型 | 18 |
+| `coding-agent` | 本地模型接入 | llama.cpp 本地 provider 与 UI | 离线模型 | 舍弃 |
 | `coding-agent` | SDK 导出面 | 对外暴露的编程接口 | 嵌入其他程序 | 17 |
 | `coding-agent` | 运行模式 | print / JSON / RPC 三种非交互模式 | 脚本集成 | 19 |
 | `coding-agent` | 通用工具 | 路径、JSON、文件监听、版本检查等 | 产品层公共辅助 | 24 |
@@ -103,10 +103,10 @@
 | 14 | 4 | 已生成 | 部分实现 |
 | 15 | 6 | 已生成 | 部分实现 |
 | 16 | 21 | 已生成 | 部分实现 |
-| 17 | 12 | 未生成 | 未开始 |
-| 18 | 15 | 未生成 | 未开始 |
-| 19 | 9 | 未生成 | 未开始 |
-| 20 | 9 | 未生成 | 未开始 |
+| 17 | 6 | 已生成 | 部分实现 |
+| 18 | 8 | 已生成 | 部分实现 |
+| 19 | 9 | 已生成 | 已实现 |
+| 20 | 9 | 已生成 | 已实现（`package-manager-cli.ts` 后置） |
 | 21 | 13 | 未生成 | 未开始 |
 | 22 | 39 | 未生成 | 未开始 |
 | 23 | 59 | 未生成 | 未开始 |
@@ -208,7 +208,7 @@
 | `session-resources.ts` | 24 | 会话资源 | 13 | 已登记 | 已生成 | 未开始 | 复现 |
 | `types.ts` | 843 | 类型系统 | 02 | 已分析 | 已生成 | 部分实现 | 复现 |
 | `utils/abort-signals.ts` | 41 | 请求基础设施 | 06 | 已登记 | 未生成 | 未开始 | 复现 |
-| `utils/abort.ts` | 50 | 请求基础设施 | 06 | 已登记 | 未生成 | 未开始 | 复现 |
+| `utils/abort.ts` | 50 | 请求基础设施 | 06 | 已登记 | 已生成 | 已实现 | 复现（提前到课程 18） |
 | `utils/assistant-message-frame.ts` | 490 | 流式协议 | 03 | 已登记 | 已生成 | 未开始 | 复现 |
 | `utils/deferred-tools.ts` | 39 | 请求基础设施 | 06 | 已登记 | 未生成 | 未开始 | 复现 |
 | `utils/diagnostics.ts` | 45 | 请求基础设施 | 06 | 已登记 | 未生成 | 未开始 | 复现 |
@@ -220,7 +220,7 @@
 | `utils/json-parse.ts` | 124 | 流式协议 | 03 | 已分析 | 已生成 | 已实现 | 复现 |
 | `utils/node-http-proxy.ts` | 161 | 请求基础设施 | 06 | 已登记 | 未生成 | 未开始 | 复现 |
 | `utils/overflow.ts` | 183 | 上下文压缩 | 15 | 已登记 | 未生成 | 未开始 | 复现 |
-| `utils/pi-user-agent.ts` | 19 | 请求基础设施 | 06 | 已登记 | 未生成 | 未开始 | 复现 |
+| `utils/pi-user-agent.ts` | 19 | 请求基础设施 | 06 | 已登记 | 已生成 | 已实现 | 复现（提前到课程 18） |
 | `utils/provider-env.ts` | 52 | 请求基础设施 | 06 | 已登记 | 未生成 | 未开始 | 复现 |
 | `utils/provider-retry.ts` | 125 | 请求基础设施 | 06 | 已登记 | 未生成 | 未开始 | 复现 |
 | `utils/retry.ts` | 229 | 请求重试 | 06 | 已登记 | 未生成 | 未开始 | 复现 |
@@ -247,47 +247,47 @@
 | 文件或文件组 | 行数 | 模块 | 课程 | 分析状态 | 课程覆盖 | 复现状态 | 处理策略 |
 | --- | ---: | --- | --- | --- | --- | --- | --- |
 | `alt-screen-search.ts` | 327 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 复现 |
-| `autocomplete.ts` | 826 | 编辑器与组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
+| `autocomplete.ts` | 826 | 编辑器与组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
 | `components/alt-screen-flash.ts` | 51 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/box.ts` | 167 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/cancellable-loader.ts` | 40 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/editor.ts` | 2461 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/h-stack.ts` | 44 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/image.ts` | 127 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/input.ts` | 494 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/loader.ts` | 101 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/markdown.ts` | 1015 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/mouse-region.ts` | 33 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/scroll-view.ts` | 224 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/select-list.ts` | 273 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/settings-list.ts` | 328 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/spacer.ts` | 28 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/stack.ts` | 154 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/text.ts` | 107 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/truncated-text.ts` | 65 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `components/v-stack.ts` | 33 | TUI 组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `editor-component.ts` | 74 | 编辑器与组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `fuzzy.ts` | 137 | 编辑器与组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `index.ts` | 156 | 公共导出面 | 21 | 已登记 | 未生成 | 未开始 | 复现 |
-| `keybindings.ts` | 320 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 复现 |
-| `keys.ts` | 1401 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 复现 |
-| `kill-ring.ts` | 46 | 编辑器与组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `latex.ts` | 1394 | 编辑器与组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `layout-node.ts` | 51 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 复现 |
-| `layout.ts` | 449 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 复现 |
+| `components/box.ts` | 167 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/cancellable-loader.ts` | 40 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/editor.ts` | 2461 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/h-stack.ts` | 44 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/image.ts` | 127 | TUI 组件 | 22 | 已登记 | 已生成 | 部分实现 | 复现（能力占位，图像渲染后置） |
+| `components/input.ts` | 494 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/loader.ts` | 101 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/markdown.ts` | 1015 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/mouse-region.ts` | 33 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/scroll-view.ts` | 224 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/select-list.ts` | 273 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/settings-list.ts` | 328 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/spacer.ts` | 28 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/stack.ts` | 154 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/text.ts` | 107 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/truncated-text.ts` | 65 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `components/v-stack.ts` | 33 | TUI 组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `editor-component.ts` | 74 | 编辑器与组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `fuzzy.ts` | 137 | 编辑器与组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `index.ts` | 156 | 公共导出面 | 21 | 已登记 | 已生成 | 已实现 | 复现 |
+| `keybindings.ts` | 320 | 终端与渲染内核 | 21 | 已登记 | 已生成 | 已实现 | 复现 |
+| `keys.ts` | 1401 | 终端与渲染内核 | 21 | 已登记 | 已生成 | 已实现 | 复现 |
+| `kill-ring.ts` | 46 | 编辑器与组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `latex.ts` | 1394 | 编辑器与组件 | 22 | 已登记 | 已生成 | 已实现 | 复现（文本降级） |
+| `layout-node.ts` | 51 | 终端与渲染内核 | 21 | 已登记 | 已生成 | 已实现 | 复现 |
+| `layout.ts` | 449 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 后置（备用屏布局，课程 23） |
 | `native-modifiers.ts` | 13 | 原生模块 | 24 | 已登记 | 未生成 | 未开始 | 后置 |
 | `native-module-path.ts` | 31 | 原生模块 | 24 | 已登记 | 未生成 | 未开始 | 后置 |
 | `native-platform.ts` | 63 | 原生模块 | 24 | 已登记 | 未生成 | 未开始 | 后置 |
-| `stdin-buffer.ts` | 444 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 复现 |
-| `terminal-colors.ts` | 73 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 复现 |
-| `terminal-image.ts` | 696 | 终端图像 | 22 | 已登记 | 未生成 | 未开始 | 后置 |
-| `terminal.ts` | 547 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 复现 |
-| `tui-alt-screen.ts` | 1721 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 复现 |
-| `tui-main-screen.ts` | 655 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 复现 |
-| `tui.ts` | 1456 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 复现 |
-| `undo-stack.ts` | 28 | 编辑器与组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
-| `utils.ts` | 1337 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 复现 |
-| `word-navigation.ts` | 117 | 编辑器与组件 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
+| `stdin-buffer.ts` | 444 | 终端与渲染内核 | 21 | 已登记 | 已生成 | 已实现 | 复现 |
+| `terminal-colors.ts` | 73 | 终端与渲染内核 | 21 | 已登记 | 已生成 | 已实现 | 复现 |
+| `terminal-image.ts` | 696 | 终端图像 | 22 | 已登记 | 已生成 | 部分实现 | 后置（当前为能力占位） |
+| `terminal.ts` | 547 | 终端与渲染内核 | 21 | 已登记 | 已生成 | 已实现 | 复现 |
+| `tui-alt-screen.ts` | 1721 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 后置（备用屏，课程 23） |
+| `tui-main-screen.ts` | 655 | 终端与渲染内核 | 21 | 已登记 | 已生成 | 已实现 | 复现 |
+| `tui.ts` | 1456 | 终端与渲染内核 | 21 | 已登记 | 已生成 | 已实现 | 复现 |
+| `undo-stack.ts` | 28 | 编辑器与组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
+| `utils.ts` | 1337 | 终端与渲染内核 | 21 | 已登记 | 已生成 | 已实现 | 复现 |
+| `word-navigation.ts` | 117 | 编辑器与组件 | 22 | 已登记 | 已生成 | 已实现 | 复现 |
 
 ### 4.4 `packages/coding-agent/src`（203 文件 / 59050 行）
 
@@ -310,62 +310,62 @@
 | `cli/session-picker.ts` | 55 | CLI 启动 | 16 | 已登记 | 未生成 | 未开始 | 复现 |
 | `cli/startup-ui.ts` | 188 | CLI 启动 | 16 | 已登记 | 未生成 | 未开始 | 复现 |
 | `config.ts` | 576 | 配置与信任 | 16 | 已登记 | 已生成 | 部分实现 | 复现（目录与环境覆盖已实现；文档/分享路径后续） |
-| `core/agent-session-runtime.ts` | 449 | 会话编排 | 17 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/agent-session-services.ts` | 317 | 会话编排 | 17 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/agent-session.ts` | 3529 | 会话编排 | 17 | 已登记 | 未生成 | 未开始 | 复现 |
+| `core/agent-session-runtime.ts` | 449 | 会话编排 | 17 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/agent-session-services.ts` | 317 | 会话编排 | 17 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/agent-session.ts` | 3529 | 会话编排 | 17 | 已登记 | 已生成 | 部分实现 | 复现（输入、事件、压缩、重试、导航、统计已实现；扩展钩子、bash 执行、custom 消息与 HTML 导出后置课程 20/23） |
 | `core/auth-guidance.ts` | 25 | 认证与凭据 | 07 | 已登记 | 未生成 | 未开始 | 简化 |
 | `core/auth-storage.ts` | 506 | 认证与凭据 | 07 | 已登记 | 未生成 | 未开始 | 简化 |
 | `core/bash-executor.ts` | 156 | 内置工具 | 19 | 已登记 | 已生成 | 未开始 | 后置（交互模式直接执行命令） |
-| `core/cache-stats.ts` | 164 | 会话编排 | 17 | 已登记 | 未生成 | 未开始 | 复现 |
+| `core/cache-stats.ts` | 164 | 交互模式 | 23 | 已登记 | 未生成 | 未开始 | 复现 |
 | `core/compaction/branch-summarization.ts` | 367 | 上下文压缩 | 15 | 已登记 | 已生成 | 已实现 | 复现 |
-| `core/compaction/compaction.ts` | 987 | 上下文压缩 | 15 | 已登记 | 已生成 | 已实现 | 复现（触发与扩展钩子后置课程 17/20） |
+| `core/compaction/compaction.ts` | 987 | 上下文压缩 | 15 | 已登记 | 已生成 | 已实现 | 复现（触发已接入 AgentSession；扩展钩子后置课程 20） |
 | `core/compaction/index.ts` | 7 | 上下文压缩 | 15 | 已登记 | 已生成 | 已实现 | 复现 |
 | `core/compaction/utils.ts` | 175 | 上下文压缩 | 15 | 已登记 | 已生成 | 已实现 | 复现 |
 | `core/defaults.ts` | 12 | 配置与信任 | 16 | 已登记 | 未生成 | 未开始 | 复现 |
 | `core/diagnostics.ts` | 15 | 提示与上下文装载 | 14 | 已登记 | 已生成 | 已实现 | 复现 |
-| `core/event-bus.ts` | 33 | 会话编排 | 17 | 已登记 | 未生成 | 未开始 | 复现 |
+| `core/event-bus.ts` | 33 | 扩展系统 | 20 | 已登记 | 已生成 | 已实现 | 复现 |
 | `core/exec.ts` | 107 | 内置工具 | 20 | 已登记 | 已生成 | 未开始 | 后置（同上） |
 | `core/experimental.ts` | 3 | 工程与诊断 | 24 | 已登记 | 未生成 | 未开始 | 复现 |
 | `core/export-html/ansi-to-html.ts` | 258 | 会话导出 | 23 | 已登记 | 未生成 | 未开始 | 复现 |
 | `core/export-html/index.ts` | 316 | 会话导出 | 23 | 已登记 | 未生成 | 未开始 | 复现 |
 | `core/export-html/tool-renderer.ts` | 172 | 会话导出 | 23 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/extensions/index.ts` | 192 | 扩展系统 | 20 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/extensions/loader.ts` | 798 | 扩展系统 | 20 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/extensions/runner.ts` | 1277 | 扩展系统 | 20 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/extensions/types.ts` | 1777 | 扩展系统 | 20 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/extensions/wrapper.ts` | 45 | 扩展系统 | 20 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/footer-data-provider.ts` | 388 | 会话编排 | 17 | 已登记 | 未生成 | 未开始 | 复现 |
+| `core/extensions/index.ts` | 192 | 扩展系统 | 20 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/extensions/loader.ts` | 798 | 扩展系统 | 20 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/extensions/runner.ts` | 1277 | 扩展系统 | 20 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/extensions/types.ts` | 1777 | 扩展系统 | 20 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/extensions/wrapper.ts` | 45 | 扩展系统 | 20 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/footer-data-provider.ts` | 388 | 交互模式 | 23 | 已登记 | 未生成 | 未开始 | 复现 |
 | `core/http-dispatcher.ts` | 191 | 工程与诊断 | 24 | 已登记 | 未生成 | 未开始 | 复现 |
 | `core/index.ts` | 80 | 工程与诊断 | 24 | 已登记 | 未生成 | 未开始 | 复现 |
 | `core/keybindings.ts` | 384 | 交互模式 | 23 | 已登记 | 未生成 | 未开始 | 复现 |
 | `core/messages.ts` | 195 | 会话持久化 | 13 | 已登记 | 已生成 | 部分实现 | 复现 |
-| `core/model-config.ts` | 299 | 模型运行时 | 18 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/model-registry.ts` | 173 | 模型运行时 | 18 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/model-resolver.ts` | 770 | 模型运行时 | 18 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/model-runtime.ts` | 772 | 模型运行时 | 18 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/models-store.ts` | 147 | 模型运行时 | 18 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/output-guard.ts` | 108 | 会话编排 | 17 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/package-manager.ts` | 2636 | 扩展与包管理 | 20 | 已登记 | 未生成 | 部分实现 | 复现（资源解析部分已在 14 以 `ResourceResolver` 实现；包安装、更新与包内资源清单仍在 20） |
-| `core/pi-manifest.ts` | 34 | 扩展与包管理 | 20 | 已登记 | 未生成 | 未开始 | 复现 |
+| `core/model-config.ts` | 299 | 模型运行时 | 18 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/model-registry.ts` | 173 | 模型运行时 | 18 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/model-resolver.ts` | 770 | 模型运行时 | 18 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/model-runtime.ts` | 772 | 模型运行时 | 18 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/models-store.ts` | 147 | 模型运行时 | 18 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/output-guard.ts` | 108 | 运行模式 | 19 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/package-manager.ts` | 2636 | 扩展与包管理 | 20 | 已登记 | 已生成 | 已实现 | 复现（资源解析部分已在 14 以 `ResourceResolver` 实现；包安装、更新与包内资源清单仍在 20） |
+| `core/pi-manifest.ts` | 34 | 扩展与包管理 | 20 | 已登记 | 已生成 | 已实现 | 复现 |
 | `core/project-trust.ts` | 96 | 配置与信任 | 16 | 已登记 | 已生成 | 部分实现 | 复现（判定顺序已实现；扩展钩子与 UI 选择器后续课程接入） |
 | `core/prompt-templates.ts` | 285 | 提示与上下文装载 | 14 | 已登记 | 已生成 | 已实现 | 复现 |
-| `core/provider-attribution.ts` | 69 | 模型运行时 | 18 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/provider-composer.ts` | 577 | 模型运行时 | 18 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/remote-catalog-provider.ts` | 137 | 模型运行时 | 18 | 已登记 | 未生成 | 未开始 | 复现 |
-| `core/resolve-config-value.ts` | 287 | 配置与信任 | 16 | 已登记 | 未生成 | 未开始 | 复现 |
+| `core/provider-attribution.ts` | 69 | 模型运行时 | 18 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/provider-composer.ts` | 577 | 模型运行时 | 18 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/remote-catalog-provider.ts` | 137 | 模型运行时 | 18 | 已登记 | 已生成 | 已实现 | 复现 |
+| `core/resolve-config-value.ts` | 287 | 配置与信任 | 16 | 已登记 | 已生成 | 已实现 | 复现（提前到课程 18） |
 | `core/resource-loader.ts` | 921 | 提示与上下文装载 | 14 | 已登记 | 已生成 | 部分实现 | 复现（解析层拆到 `ResourceResolver`；扩展装载后置课程 20） |
-| `core/runtime-credentials.ts` | 52 | 认证与凭据 | 07 | 已登记 | 未生成 | 未开始 | 简化 |
-| `core/sdk.ts` | 410 | 会话编排 | 17 | 已登记 | 未生成 | 未开始 | 复现 |
+| `core/runtime-credentials.ts` | 52 | 认证与凭据 | 07 | 已登记 | 已生成 | 已实现 | 简化（RuntimeCredentialStore 在课程 18 实现） |
+| `core/sdk.ts` | 410 | 会话编排 | 17 | 已登记 | 已生成 | 已实现 | 复现（改名为 `factory`，按 D-091） |
 | `core/session-cwd.ts` | 60 | 会话持久化 | 13 | 已登记 | 已生成 | 已实现 | 复现（合并进发现模块） |
 | `core/session-export.ts` | 42 | 会话持久化 | 13 | 已登记 | 已生成 | 已实现 | 复现 |
-| `core/session-manager.ts` | 1642 | 会话持久化 | 13、15 | 已登记 | 已生成 | 部分实现 | 复现（压缩与分支摘要存储已实现；导航后置 17） |
+| `core/session-manager.ts` | 1642 | 会话持久化 | 13、15 | 已登记 | 已生成 | 部分实现 | 复现（压缩、分支摘要与导航已接入 AgentSession） |
 | `core/settings-diagnostics.ts` | 25 | 配置与信任 | 16 | 已登记 | 已生成 | 已实现 | 复现 |
 | `core/settings-manager.ts` | 1389 | 配置与信任 | 16 | 已登记 | 已生成 | 部分实现 | 复现（核心存储、合并、getter/setter 与写回已实现；界面/遥测字段后续补） |
 | `core/skills.ts` | 509 | 提示与上下文装载 | 14 | 已登记 | 已生成 | 已实现 | 复现 |
-| `core/slash-commands.ts` | 43 | 会话编排 | 17 | 已登记 | 未生成 | 未开始 | 复现 |
+| `core/slash-commands.ts` | 43 | 扩展系统 | 20 | 已登记 | 已生成 | 已实现 | 复现 |
 | `core/source-info.ts` | 40 | 提示与上下文装载 | 14 | 已登记 | 已生成 | 已实现 | 复现 |
 | `core/system-prompt.ts` | 149 | 提示与上下文装载 | 14 | 已登记 | 已生成 | 部分实现 | 复现（文档路径段按 D-079 暂不实现） |
-| `core/telemetry.ts` | 13 | 会话编排 | 17 | 已登记 | 未生成 | 未开始 | 复现 |
+| `core/telemetry.ts` | 13 | 工程与诊断 | 24 | 已登记 | 已生成 | 已实现 | 复现（提前到课程 18） |
 | `core/timings.ts` | 50 | 工程与诊断 | 24 | 已登记 | 未生成 | 未开始 | 复现 |
 | `core/tools/bash.ts` | 400 | 内置工具 | 12 | 已登记 | 已生成 | 已实现 | 复现 |
 | `core/tools/edit-diff.ts` | 556 | 工具治理 | 12 | 已登记 | 已生成 | 已实现 | 复现 |
@@ -392,17 +392,17 @@
 | `core/tools/truncate.ts` | 276 | 工具治理 | 12 | 已登记 | 已生成 | 已实现 | 复现 |
 | `core/tools/write.ts` | 97 | 内置工具 | 12 | 已登记 | 已生成 | 已实现 | 复现 |
 | `core/trust-manager.ts` | 244 | 配置与信任 | 16 | 已登记 | 已生成 | 已实现 | 复现 |
-| `core/usage-totals.ts` | 70 | 会话编排 | 17 | 已登记 | 未生成 | 未开始 | 复现 |
-| `extensions/index.ts` | 4 | 本地模型接入 | 18 | 已登记 | 未生成 | 未开始 | 复现 |
-| `extensions/llama/client.ts` | 343 | 本地模型接入 | 18 | 已登记 | 未生成 | 未开始 | 后置 |
-| `extensions/llama/huggingface.ts` | 158 | 本地模型接入 | 18 | 已登记 | 未生成 | 未开始 | 后置 |
-| `extensions/llama/index.ts` | 230 | 本地模型接入 | 18 | 已登记 | 未生成 | 未开始 | 后置 |
-| `extensions/llama/provider.ts` | 180 | 本地模型接入 | 18 | 已登记 | 未生成 | 未开始 | 后置 |
-| `extensions/llama/ui.ts` | 542 | 本地模型接入 | 18 | 已登记 | 未生成 | 未开始 | 后置 |
-| `index.ts` | 421 | SDK 导出面 | 17 | 已登记 | 未生成 | 未开始 | 复现 |
+| `core/usage-totals.ts` | 70 | 会话编排 | 17 | 已登记 | 已生成 | 已实现 | 复现 |
+| `extensions/index.ts` | 4 | 本地模型接入 | 18 | 已登记 | 已生成 | 未开始 | 舍弃（用户决定不实现 llama） |
+| `extensions/llama/client.ts` | 343 | 本地模型接入 | 18 | 已登记 | 已生成 | 未开始 | 舍弃（用户决定不实现） |
+| `extensions/llama/huggingface.ts` | 158 | 本地模型接入 | 18 | 已登记 | 已生成 | 未开始 | 舍弃（用户决定不实现） |
+| `extensions/llama/index.ts` | 230 | 本地模型接入 | 18 | 已登记 | 已生成 | 未开始 | 舍弃（用户决定不实现） |
+| `extensions/llama/provider.ts` | 180 | 本地模型接入 | 18 | 已登记 | 已生成 | 未开始 | 舍弃（用户决定不实现） |
+| `extensions/llama/ui.ts` | 542 | 本地模型接入 | 18 | 已登记 | 已生成 | 未开始 | 舍弃（用户决定不实现） |
+| `index.ts` | 421 | SDK 导出面 | 17 | 已登记 | 已生成 | 部分实现 | 复现（会话与工具导出已实现；运行模式导出随课程 19） |
 | `main.ts` | 1120 | CLI 启动 | 16 | 已登记 | 已生成 | 部分实现 | 复现（启动编排已实现；运行模式、包命令、首次启动 UI 后续） |
 | `migrations.ts` | 315 | 配置与信任 | 16 | 已登记 | 未生成 | 未开始 | 复现 |
-| `modes/index.ts` | 16 | 运行模式 | 19 | 已登记 | 未生成 | 未开始 | 复现 |
+| `modes/index.ts` | 16 | 运行模式 | 19 | 已登记 | 已生成 | 已实现 | 复现 |
 | `modes/interactive/chat-viewport.ts` | 46 | 交互模式 | 23 | 已登记 | 未生成 | 未开始 | 复现 |
 | `modes/interactive/components/armin.ts` | 382 | 交互模式 | 23 | 已登记 | 未生成 | 未开始 | 复现 |
 | `modes/interactive/components/assistant-message.ts` | 202 | 交互模式 | 23 | 已登记 | 未生成 | 未开始 | 复现 |
@@ -453,15 +453,15 @@
 | `modes/interactive/theme/theme-controller.ts` | 88 | 交互模式 | 23 | 已登记 | 未生成 | 未开始 | 复现 |
 | `modes/interactive/theme/theme.ts` | 887 | 交互模式 | 23 | 已登记 | 未生成 | 未开始 | 复现 |
 | `modes/interactive/tui-renderer.ts` | 79 | 交互模式 | 23 | 已登记 | 未生成 | 未开始 | 复现 |
-| `modes/json-event.ts` | 61 | 运行模式 | 19 | 已登记 | 未生成 | 未开始 | 复现 |
-| `modes/print-mode.ts` | 168 | 运行模式 | 19 | 已登记 | 未生成 | 未开始 | 复现 |
-| `modes/rpc/jsonl.ts` | 58 | 运行模式 | 19 | 已登记 | 未生成 | 未开始 | 复现 |
-| `modes/rpc/rpc-client.ts` | 609 | 运行模式 | 19 | 已登记 | 未生成 | 未开始 | 复现 |
-| `modes/rpc/rpc-mode.ts` | 807 | 运行模式 | 19 | 已登记 | 未生成 | 未开始 | 复现 |
-| `modes/rpc/rpc-types.ts` | 297 | 运行模式 | 19 | 已登记 | 未生成 | 未开始 | 复现 |
-| `package-manager-cli.ts` | 1102 | 扩展与包管理 | 20 | 已登记 | 未生成 | 未开始 | 复现 |
-| `rpc-entry.ts` | 13 | 运行模式 | 19 | 已登记 | 未生成 | 未开始 | 复现 |
-| `utils/abort.ts` | 48 | 通用工具 | 24 | 已登记 | 未生成 | 未开始 | 复现 |
+| `modes/json-event.ts` | 61 | 运行模式 | 19 | 已登记 | 已生成 | 已实现 | 复现 |
+| `modes/print-mode.ts` | 168 | 运行模式 | 19 | 已登记 | 已生成 | 已实现 | 复现 |
+| `modes/rpc/jsonl.ts` | 58 | 运行模式 | 19 | 已登记 | 已生成 | 已实现 | 复现 |
+| `modes/rpc/rpc-client.ts` | 609 | 运行模式 | 19 | 已登记 | 已生成 | 已实现 | 复现 |
+| `modes/rpc/rpc-mode.ts` | 807 | 运行模式 | 19 | 已登记 | 已生成 | 已实现 | 复现 |
+| `modes/rpc/rpc-types.ts` | 297 | 运行模式 | 19 | 已登记 | 已生成 | 已实现 | 复现 |
+| `package-manager-cli.ts` | 1102 | 扩展与包管理 | 20 | 已登记 | 已生成 | 未开始 | 后置（CLI 包命令，课程 23/24） |
+| `rpc-entry.ts` | 13 | 运行模式 | 19 | 已登记 | 已生成 | 未开始 | 后置（打包入口，课程 24） |
+| `utils/abort.ts` | 48 | 通用工具 | 24 | 已登记 | 已生成 | 已实现 | 复现（提前到课程 18） |
 | `utils/ansi.ts` | 60 | 渲染工具 | 22 | 已登记 | 未生成 | 未开始 | 复现 |
 | `utils/changelog.ts` | 196 | 通用工具 | 24 | 已登记 | 未生成 | 未开始 | 复现 |
 | `utils/child-process.ts` | 137 | 内置工具 | 12 | 已登记 | 已生成 | 已实现 | 复现 |
@@ -480,13 +480,13 @@
 | `utils/image-resize-core.ts` | 164 | 剪贴板与图像 | 12 | 已登记 | 已生成 | 已实现 | 复现 |
 | `utils/image-resize-worker.ts` | 42 | 剪贴板与图像 | 12 | 已登记 | 已生成 | 未实现 | 舍弃（改为同步缩放，见 D-062） |
 | `utils/image-resize.ts` | 123 | 剪贴板与图像 | 12 | 已登记 | 已生成 | 已实现 | 复现 |
-| `utils/json.ts` | 6 | 通用工具 | 24 | 已登记 | 未生成 | 未开始 | 复现 |
-| `utils/management-http.ts` | 78 | 通用工具 | 24 | 已登记 | 未生成 | 未开始 | 复现 |
+| `utils/json.ts` | 6 | 通用工具 | 24 | 已登记 | 已生成 | 已实现 | 复现（提前到课程 18） |
+| `utils/management-http.ts` | 78 | 通用工具 | 24 | 已登记 | 已生成 | 已实现 | 复现（提前到课程 18） |
 | `utils/mime.ts` | 116 | 剪贴板与图像 | 12 | 已登记 | 已生成 | 已实现 | 复现 |
 | `utils/open-browser.ts` | 24 | 通用工具 | 24 | 已登记 | 未生成 | 未开始 | 复现 |
 | `utils/paths.ts` | 139 | 通用工具 | 14 | 已登记 | 已生成 | 已实现 | 复现（`resolvePath`、`canonicalizePath`、`isUnderPath`） |
 | `utils/photon.ts` | 139 | 剪贴板与图像 | 12 | 已登记 | 已生成 | 已实现 | 复现 |
-| `utils/pi-user-agent.ts` | 4 | 通用工具 | 24 | 已登记 | 未生成 | 未开始 | 复现 |
+| `utils/pi-user-agent.ts` | 4 | 通用工具 | 24 | 已登记 | 已生成 | 已实现 | 复现（提前到课程 18） |
 | `utils/shell.ts` | 247 | 内置工具 | 12 | 已登记 | 已生成 | 已实现 | 复现 |
 | `utils/sleep.ts` | 18 | 通用工具 | 24 | 已登记 | 未生成 | 未开始 | 复现 |
 | `utils/source-resolver.ts` | 86 | 通用工具 | 24 | 已登记 | 未生成 | 未开始 | 复现 |

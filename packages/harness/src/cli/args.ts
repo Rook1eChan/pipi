@@ -43,11 +43,10 @@ export interface Args {
 	tuiMode?: TuiMode;
 	verbose?: boolean;
 	projectTrustOverride?: boolean;
-	messages: string[];
-	fileArgs: string[];
-	/** 未识别的长选项，留给扩展系统。 */
-	unknownFlags: Map<string, boolean | string>;
-	diagnostics: Array<{ type: "warning" | "error"; message: string }>;
+	messages: string[]; // 参数后面跟着的文本
+	fileArgs: string[]; // @file参数后面跟着的路径
+	unknownFlags: Map<string, boolean | string>; // 未识别的flag，交给扩展处理
+	diagnostics: Array<{ type: "warning" | "error"; message: string }>; // 解析期间产生的问题
 }
 
 const VALID_THINKING_LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
@@ -73,6 +72,7 @@ export function parseArgs(args: string[]): Args {
 	for (let i = 0; i < args.length; i++) {
 		const arg = args[i];
 
+		// 如果一个参数仅有“--”，那么之后的flag不会被使用，仅记为文本。@file正常记录
 		if (arg === "--") {
 			for (const positionalArg of args.slice(i + 1)) {
 				if (positionalArg.startsWith("@")) result.fileArgs.push(positionalArg.slice(1));
@@ -206,6 +206,7 @@ export function parseArgs(args: string[]): Args {
 		} else if (arg.startsWith("@")) {
 			result.fileArgs.push(arg.slice(1));
 		} else if (arg.startsWith("--")) {
+			// 处理未识别长选项
 			const eqIndex = arg.indexOf("=");
 			if (eqIndex !== -1) {
 				result.unknownFlags.set(arg.slice(2, eqIndex), arg.slice(eqIndex + 1));
@@ -220,8 +221,10 @@ export function parseArgs(args: string[]): Args {
 				}
 			}
 		} else if (arg.startsWith("-") && !arg.startsWith("--")) {
+			// 未识别短选项记为error
 			result.diagnostics.push({ type: "error", message: `Unknown option: ${arg}` });
 		} else if (!arg.startsWith("-")) {
+			// 没有横线开头，记为文本，进入message
 			result.messages.push(arg);
 		}
 	}

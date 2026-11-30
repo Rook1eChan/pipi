@@ -21,6 +21,14 @@ export interface ResolvedPaths {
 	prompts: ResolvedResource[];
 }
 
+/** 包资源提供者；由包管理器实现，resolver 只消费结果。 */
+export interface PackageResourceProvider {
+	resolvePackages(input: {
+		project: ResourceSettings["packages"]["project"];
+		agent: ResourceSettings["packages"]["agent"];
+	}): Promise<ResolvedPaths>;
+}
+
 const RESOURCE_TYPES: ResourceType[] = ["extensions", "skills", "prompts"];
 
 const FILE_PATTERNS: Record<ResourceType, RegExp> = {
@@ -456,9 +464,11 @@ function toResolvedList(entries: Map<string, { metadata: PathMetadata; enabled: 
  */
 export class ResourceResolver {
 	private readonly settings: ResourceSettings;
+	private readonly packageProvider?: PackageResourceProvider;
 
-	constructor(settings: ResourceSettings) {
+	constructor(settings: ResourceSettings, packageProvider?: PackageResourceProvider) {
 		this.settings = settings;
+		this.packageProvider = packageProvider;
 	}
 
 	/**
@@ -473,6 +483,20 @@ export class ResourceResolver {
 	 */
 	async resolve(): Promise<ResolvedPaths> {
 		const accumulator = createAccumulator();
+
+		// 包资源优先级最低，先写入；后续本地资源同名时保留先写入的本地项。
+		if (this.packageProvider) {
+			const packages = await this.packageProvider.resolvePackages(this.settings.packages);
+			for (const entry of packages.extensions) {
+				accumulator.extensions.set(entry.path, { metadata: entry.metadata, enabled: entry.enabled });
+			}
+			for (const entry of packages.skills) {
+				accumulator.skills.set(entry.path, { metadata: entry.metadata, enabled: entry.enabled });
+			}
+			for (const entry of packages.prompts) {
+				accumulator.prompts.set(entry.path, { metadata: entry.metadata, enabled: entry.enabled });
+			}
+		}
 
 		const projectBaseDir = join(this.settings.projectDir, PROJECT_CONFIG_DIR);
 		const agentBaseDir = this.settings.agentDir;

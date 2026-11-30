@@ -84,6 +84,12 @@ process.once("exit", () => {
 	for (const pid of detachedPids) killProcessTree(pid);
 });
 
+/** 终止所有登记过的后台进程；非交互模式收到信号时调用。 */
+export function killTrackedDetachedChildren(): void {
+	for (const pid of detachedPids) killProcessTree(pid);
+	detachedPids.clear();
+}
+
 /** 在 PATH 中查找可执行文件。 */
 export function commandExists(command: string): boolean {
 	const pathValue = process.env.PATH ?? "";

@@ -1,4 +1,5 @@
 import { getDefaultAgentDir } from "../config.ts";
+import type { PackageSource } from "../settings/types.ts";
 
 /** 全局（agent）与项目级的资源条目。 */
 export interface ResourceEntries {
@@ -17,6 +18,8 @@ export interface ResourceSettings {
 	extensions: ResourceEntries;
 	skills: ResourceEntries;
 	prompts: ResourceEntries;
+	/** 包来源；agent 为用户级，project 为项目级。 */
+	packages: { agent: PackageSource[]; project: PackageSource[] };
 }
 
 export interface CreateResourceSettingsOptions {
@@ -26,6 +29,7 @@ export interface CreateResourceSettingsOptions {
 	extensions?: Partial<ResourceEntries>;
 	skills?: Partial<ResourceEntries>;
 	prompts?: Partial<ResourceEntries>;
+	packages?: Partial<{ agent: PackageSource[]; project: PackageSource[] }>;
 }
 
 function toEntries(entries: Partial<ResourceEntries> | undefined): ResourceEntries {
@@ -42,5 +46,6 @@ export function createResourceSettings(options: CreateResourceSettingsOptions): 
 		extensions: toEntries(options.extensions),
 		skills: toEntries(options.skills),
 		prompts: toEntries(options.prompts),
+		packages: { agent: options.packages?.agent ?? [], project: options.packages?.project ?? [] },
 	};
 }

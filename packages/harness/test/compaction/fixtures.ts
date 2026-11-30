@@ -24,6 +24,7 @@ export function assistantMessage(
 		timestamp?: number;
 		usage?: Usage;
 		stopReason?: AssistantMessage["stopReason"];
+		errorMessage?: string;
 		toolCalls?: ToolCall[];
 	} = {},
 ): AssistantMessage {
@@ -35,6 +36,7 @@ export function assistantMessage(
 		model: "faux-model",
 		usage: options.usage ?? usage(10),
 		stopReason: options.stopReason ?? "stop",
+		errorMessage: options.errorMessage,
 		timestamp: options.timestamp ?? 2,
 	};
 }

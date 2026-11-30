@@ -1,6 +1,6 @@
 # 16 CLI、配置与项目信任
 
-> 课程状态：待用户验收
+> 课程状态：验收通过
 > 覆盖模块：`cli/args.ts`、`main.ts`、`config.ts`、`core/settings-manager.ts`、`core/trust-manager.ts`、`core/project-trust.ts`
 > 课程文件：16-cli-config-trust.md
 > 本课产出：启动参数、agent 级与项目配置、项目信任三件事能串起来，并把结果交给资源加载与模型运行时。

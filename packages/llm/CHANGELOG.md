@@ -39,6 +39,8 @@
 - 新增 `validateToolCall`：按名字找到工具后复用同一套校验，未知工具名单独报错。
 
 - 新增 `RetryPolicy`、`RetryCallbacks` 与 `retryAssistantCall`，按指数退避重试可恢复的 assistant 错误。
+- 新增上下文溢出识别：`isContextOverflow` 与 `isRecoverableLength`，覆盖错误文本、静默溢出与输出截断三种情况。
+- `Models.getAvailable` 增加可选 `AuthOperationOptions`，允许调用方传入中止信号。
 
 ### Changed
 

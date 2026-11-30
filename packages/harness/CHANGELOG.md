@@ -46,8 +46,35 @@
 - 新增 settings getter/setter、配置诊断与 `toResourceSettings` 快照转换。
 - 新增 `ProjectTrustStore`、需信任资源检测与 `resolveProjectTrusted` 信任判定。
 - 新增完整 CLI `parseArgs`、`resolveStartup` 启动编排，以及 `PIPI_CODING_AGENT_DIR` / `PIPI_CODING_AGENT_SESSION_DIR` 路径覆盖。
+- 新增 `AgentSession`：输入与队列、事件转发、会话落盘、模型与思考切换、工具白名单、系统提示重建、压缩、自动重试、树导航、统计与 JSONL 导出。
+- 新增 `AgentSessionRuntime`：new / switch / fork / import、切换前宿主事件、按会话头 `projectDir` 重建服务、持久化模式与会话目录保留、rebind 回调。
+- 新增 `createAgentSession`：模型恢复认证校验与 fallback 提示、初始 model/thinking 条目、provider retry 与队列模式注入、工具白名单与 `noTools` 模式。
+- 新增 `usage-totals`：累计 token 与费用，并支持按模型聚合费用拆分。
+- 新增 `AgentSessionEvent` 的 `summarization_retry_*` 与宿主生命周期事件类型。
+- `SessionManager` 新增 `isPersisted()`。
+- `ResourceLoader` 新增 `updateSettings()`，允许重载时替换资源设置快照。
+- 新增 `ModelRuntime`：模型快照、可用性刷新、认证解析、动态目录、provider 注册与 `streamSimple`。
+- 新增 `ModelJson`、`composeModelProvider`、`FileModelsStore`、`RuntimeCredentialStore` 与 `ModelRegistry`。
+- 新增模型解析：精确/模糊匹配、alias、思考后缀、scoped glob、初始模型与恢复回退。
+- 新增远程目录 overlay `withRemoteCatalog` 与 OpenRouter/OpenCode 请求归因头。
+- 新增 `resolve-config-value`、`utils/abort`、`utils/json`、`utils/management-http`、`utils/pi-user-agent`、`telemetry`。
+- `createAgentSessionServices` 默认创建真实 `ModelRuntime`，删除占位运行时。
+- 新增 `output-guard`：stdout 接管、串行协议写、背压与退出前 flush。
+- 新增 text/JSON 单次模式 `runPrintMode` 与 JSON 事件转换 `toJsonEvent`。
+- 新增 RPC 模式：JSONL 协议、命令处理、`RpcClient`、严格分行读取。
+- 新增 `runCli`：启动编排、模型/`--api-key`/scoped models 接线、会话选择与运行模式分发。
+- `AgentSession.prompt` 支持 `images`、`preflightResult`、`source` 与 `streamingBehavior` 选项。
+- 新增扩展系统：`Extension` 类型、jiti 装载器、`ExtensionRunner`、工具包装与共享事件总线。
+- 新增扩展基础模块：`execCommand`、`pi-manifest`、`slash-commands`、子进程等待与 git source 解析。
+- 新增 `DefaultPackageManager`：npm/git/local source、安装/更新/删除、settings 持久化与包内资源解析。
+- `ResourceResolver` 支持包资源，并保持项目 > 用户 > 包的优先级。
+- 新增扩展宿主 `createExtensionHost`：事件映射、工具前后钩子、输入改写、`before_agent_start`、上下文过滤、压缩钩子与 provider 请求钩子。
+- `AgentSession` 接入扩展工具、扩展命令与 `resources_discover`；`createAgentSession` 默认创建扩展宿主。
+- `runCli` 接线 `--extension`、`--skill`、`--prompt-template`、`--no-*`、`--system-prompt` 与 `--append-system-prompt`。
+
 ### Changed
 
+- `AgentSession` 装配文件命名为 `factory.ts`，避免沿用原项目 `sdk.ts` 的误导性命名。
 - 提示与资源加载相关选项的 `cwd` 字段改名为 `projectDir`，与 `agentDir` 对齐。
 - 资源装载模块从 `prompt/` 移到 `resources/`；`prompt/` 只保留系统提示拼装。
 - `ResourceLoader` 改为构造时不装载，由 `reload()` 读取磁盘；默认目录解析移到 `ResourceResolver`。

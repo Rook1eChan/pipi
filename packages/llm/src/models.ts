@@ -120,7 +120,7 @@ export interface Models {
 	getModel(provider: string, id: string): Model<Api> | undefined;
 
 	/** 列出可用模型：没有 credential 的 provider 返回空，其余经 `filterModels` 过滤。 */
-	getAvailable(providerId?: string): Promise<readonly Model<Api>[]>;
+	getAvailable(providerId?: string, options?: AuthOperationOptions): Promise<readonly Model<Api>[]>;
 
 	/** 解析某个 provider 要用的 credential。 */
 	getAuth(providerId: string, overrides?: AuthResolutionOverrides): Promise<AuthResult | undefined>;
@@ -261,11 +261,11 @@ class ModelsImpl implements MutableModels {
 		return this.getModels(provider).find((model) => model.id === id);
 	}
 
-	async getAvailable(providerId?: string): Promise<readonly Model[]> {
+	async getAvailable(providerId?: string, options?: AuthOperationOptions): Promise<readonly Model[]> {
 		const selected = providerId
 			? [this.providers.get(providerId)].filter((entry): entry is Provider => entry !== undefined)
 			: this.getProviders();
-		const signal = new AbortController().signal;
+		const signal = options?.signal ?? new AbortController().signal;
 		const checks = await Promise.all(
 			selected.map(async (provider) => {
 				try {

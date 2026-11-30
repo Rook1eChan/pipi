@@ -22,5 +22,9 @@ export function toResourceSettings(manager: SettingsManager): ResourceSettings {
 			agent: agentSettings.prompts ?? [],
 			project: projectSettings.prompts ?? [],
 		},
+		packages: {
+			agent: agentSettings.packages ?? [],
+			project: projectSettings.packages ?? [],
+		},
 	});
 }

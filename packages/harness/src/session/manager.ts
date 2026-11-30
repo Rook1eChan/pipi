@@ -329,6 +329,11 @@ export class SessionManager {
 		return this.sessionDir;
 	}
 
+	/** 当前实例是否写磁盘；内存会话为 false。 */
+	isPersisted(): boolean {
+		return this.persist;
+	}
+
 	getProjectDir(): string {
 		return this.projectDir;
 	}

@@ -680,6 +680,10 @@ export class SettingsManager {
 		return this.settings.npmCommand ? [...this.settings.npmCommand] : undefined;
 	}
 
+	getEnableInstallTelemetry(): boolean {
+		return this.settings.enableInstallTelemetry ?? false;
+	}
+
 	getQuietStartup(): boolean {
 		return this.settings.quietStartup ?? false;
 	}

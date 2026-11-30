@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { createExtensionRuntime } from "../../src/core/extensions/loader.ts";
 import { ResourceLoader } from "../../src/resources/loader.ts";
 
 const dirs: string[] = [];
@@ -253,7 +254,7 @@ describe("ResourceLoader", () => {
 			additionalExtensionPaths: [extraExtension],
 			loadExtensions: (paths) => {
 				seen.push(paths);
-				return { extensions: [], errors: [], runtime: {} };
+				return { extensions: [], errors: [], runtime: createExtensionRuntime() };
 			},
 		});
 		await loader.reload();

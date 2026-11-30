@@ -2,6 +2,12 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { normalizePath } from "./utils/paths.ts";
 
+/** 当前产品名；用于命令与提示。 */
+export const APP_NAME = "pipi";
+
+/** 当前包版本；用于请求 User-Agent。 */
+export const VERSION = "0.0.0";
+
 /** 项目内配置目录名。 */
 export const PROJECT_CONFIG_DIR = ".pipi";
 

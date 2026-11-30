@@ -1,12 +1,14 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
 import { getDefaultAgentDir, PROJECT_CONFIG_DIR } from "../config.ts";
+import { createExtensionRuntime, loadExtensions } from "../core/extensions/loader.ts";
+import type { LoadExtensionsResult } from "../core/extensions/types.ts";
 import { canonicalizePath, isLocalPath, isUnderPath, resolvePath } from "../utils/paths.ts";
 import { stripBom } from "../utils/text.ts";
 import { type ContextFile, loadProjectContextFiles } from "./context-files.ts";
 import type { ResourceDiagnostic } from "./diagnostics.ts";
 import { loadPromptTemplates, type PromptTemplate } from "./prompt-templates.ts";
-import { ResourceResolver } from "./resolver.ts";
+import { type PackageResourceProvider, ResourceResolver } from "./resolver.ts";
 import { createResourceSettings, type ResourceSettings } from "./settings.ts";
 import { type LoadSkillsResult, loadSkills } from "./skills.ts";
 import { createSourceInfo, createSyntheticSourceInfo, type PathMetadata, type SourceInfo } from "./source-info.ts";
@@ -20,13 +22,6 @@ export interface ResourceExtensionPath {
 export interface ResourceExtensionPaths {
 	skillPaths?: ResourceExtensionPath[];
 	promptPaths?: ResourceExtensionPath[];
-}
-
-/** 扩展装载结果；本课默认返回空，课程 20 提供真实实现。 */
-export interface LoadExtensionsResult {
-	extensions: unknown[];
-	errors: Array<{ path: string; error: string }>;
-	runtime: unknown;
 }
 
 export type ExtensionsLoader = (paths: string[]) => Promise<LoadExtensionsResult> | LoadExtensionsResult;
@@ -69,6 +64,8 @@ export interface ResourceLoaderOptions {
 	appendSystemPromptOverride?: (base: string[]) => string[];
 	/** 扩展装载接缝；课程 20 接入真实扩展系统。 */
 	loadExtensions?: ExtensionsLoader;
+	/** 包资源提供者；省略时只解析本地与自动发现资源。 */
+	packageProvider?: PackageResourceProvider;
 }
 
 interface ResolvedInput {
@@ -90,7 +87,7 @@ function resolveInput(input: string | undefined, description: string): ResolvedI
 }
 
 function emptyExtensionsResult(): LoadExtensionsResult {
-	return { extensions: [], errors: [], runtime: {} };
+	return { extensions: [], errors: [], runtime: createExtensionRuntime() };
 }
 
 /**
@@ -101,7 +98,7 @@ export class ResourceLoader {
 	private readonly projectDir: string;
 	private readonly agentDir: string;
 	private readonly options: ResourceLoaderOptions;
-	private readonly settings: ResourceSettings;
+	private settings: ResourceSettings;
 
 	private extensionsResult: LoadExtensionsResult = emptyExtensionsResult();
 	private skillsResult: LoadSkillsResult = { skills: [], diagnostics: [] };
@@ -129,6 +126,11 @@ export class ResourceLoader {
 			});
 	}
 
+	/** 替换资源设置快照；下一次 `reload()` 生效。 */
+	updateSettings(settings: ResourceSettings): void {
+		this.settings = settings;
+	}
+
 	/**
 	 * 全量重载。
 	 *
@@ -144,7 +146,7 @@ export class ResourceLoader {
 	 */
 	async reload(): Promise<void> {
 		// 用ResourceResolver解析一次路径
-		const resolved = await new ResourceResolver(this.settings).resolve();
+		const resolved = await new ResourceResolver(this.settings, this.options.packageProvider).resolve();
 
 		// 记录所有已解析路径的metadata
 		this.metadataByPath = new Map();
@@ -303,7 +305,8 @@ export class ResourceLoader {
 	}
 
 	private async updateExtensionsFromPaths(extensionPaths: string[]): Promise<void> {
-		const loaded = await (this.options.loadExtensions ?? emptyExtensionsResult)(extensionPaths);
+		const load = this.options.loadExtensions ?? ((paths: string[]) => loadExtensions(paths, this.projectDir));
+		const loaded = await load(extensionPaths);
 		for (const path of this.options.additionalExtensionPaths ?? []) {
 			if (!isLocalPath(path)) continue;
 			const resolvedPath = this.resolveResourcePath(path);

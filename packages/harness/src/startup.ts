@@ -51,13 +51,16 @@ export interface StartupResult {
  * 不创建会话、不恢复模型、不处理包命令；这些留给后续课程。
  */
 export async function resolveStartup(options: StartupOptions = {}): Promise<StartupResult> {
+	// 解析cli参数
 	const args = parseArgs(options.args ?? []);
 	const projectDir = options.projectDir ?? process.cwd();
 	const agentDir = options.agentDir ?? getAgentDir();
 
+	// 先不信任项目，使用agentDir创建bootstrapManager
 	const bootstrapManager = SettingsManager.create(projectDir, agentDir, { projectTrusted: false });
 	const bootstrapDiagnostics = collectSettingsDiagnostics(bootstrapManager);
 
+	// 解析project的trust
 	const trustStore = new ProjectTrustStore(agentDir);
 	const projectTrusted = await resolveProjectTrusted({
 		projectDir,
@@ -69,7 +72,10 @@ export async function resolveStartup(options: StartupOptions = {}): Promise<Star
 		extensionDecision: options.extensionDecision,
 	});
 
+	// 创建完整的settingManager
 	const settingsManager = SettingsManager.create(projectDir, agentDir, { projectTrusted });
+
+	// 获取resource的setting
 	const resourceSettings = toResourceSettings(settingsManager);
 
 	const diagnostics = deduplicateSettingsDiagnostics([

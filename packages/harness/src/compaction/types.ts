@@ -29,6 +29,8 @@ export interface CompactionResult<T = unknown> {
 	firstKeptEntryId: string;
 	tokensBefore: number;
 	usage?: Usage;
+	/** 压缩后的上下文估算，便于 UI 立即更新占用。 */
+	estimatedTokensAfter?: number;
 	/** 扩展私有数据，例如文件清单或结构化压缩信息。 */
 	details?: T;
 }
