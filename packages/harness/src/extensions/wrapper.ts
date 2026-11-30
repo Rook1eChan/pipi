@@ -6,7 +6,7 @@
 
 import type { AgentToolResult } from "@pipi/agent";
 import type { Tool } from "@pipi/llm";
-import type { ToolDefinition } from "../../tools/definition.ts";
+import type { ToolDefinition } from "../tools/definition.ts";
 import type { ExtensionRunner } from "./runner.ts";
 import type { RegisteredTool } from "./types.ts";
 

@@ -1,6 +1,6 @@
 import type { AssistantMessage } from "@pipi/llm";
 import { Container, Markdown, type MarkdownTheme, MouseRegion, Spacer, Text } from "@pipi/tui";
-import type { MarkdownTransformContext, MarkdownTransformer } from "../../../core/extensions/types.ts";
+import type { MarkdownTransformContext, MarkdownTransformer } from "../../../extensions/types.ts";
 import { getMarkdownTheme, theme } from "../theme/theme.ts";
 
 const OSC133_ZONE_START = "\x1b]133;A\x07";

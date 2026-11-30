@@ -6,7 +6,7 @@
 
 import type { AgentMessage } from "@pipi/agent";
 import type { ImageContent, Model, ModelThinkingLevel, Usage } from "@pipi/llm";
-import { ExtensionRunner } from "../core/extensions/runner.ts";
+import { ExtensionRunner } from "../extensions/runner.ts";
 import type {
 	ExtensionModelRegistry,
 	LoadExtensionsResult,
@@ -14,8 +14,8 @@ import type {
 	ProviderConfig,
 	SlashCommandInfo,
 	ToolInfo,
-} from "../core/extensions/types.ts";
-import { wrapRegisteredTools } from "../core/extensions/wrapper.ts";
+} from "../extensions/types.ts";
+import { wrapRegisteredTools } from "../extensions/wrapper.ts";
 import type { BuildSystemPromptOptions } from "../prompt/system-prompt.ts";
 import type { SessionManager } from "../session/manager.ts";
 import type { ToolDefinition } from "../tools/definition.ts";

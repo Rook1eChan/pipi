@@ -78,6 +78,7 @@
 
 ### Changed
 
+- 内部模块从 `core/` 重组：扩展系统移到 `extensions/`，命令元数据移到 `commands/`，包管理与清单移到 `resources/`，通用执行移到 `utils/exec.ts`，交互键位与 footer 数据源移到 `modes/interactive/`；无行为变化。
 - `AgentSession` 装配文件命名为 `factory.ts`，避免沿用原项目 `sdk.ts` 的误导性命名。
 - 提示与资源加载相关选项的 `cwd` 字段改名为 `projectDir`，与 `agentDir` 对齐。
 - 资源装载模块从 `prompt/` 移到 `resources/`；`prompt/` 只保留系统提示拼装。

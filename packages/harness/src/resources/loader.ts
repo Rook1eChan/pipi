@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, sep } from "node:path";
 import { getDefaultAgentDir, PROJECT_CONFIG_DIR } from "../config.ts";
-import { createExtensionRuntime, loadExtensions } from "../core/extensions/loader.ts";
-import type { LoadExtensionsResult } from "../core/extensions/types.ts";
+import { createExtensionRuntime, loadExtensions } from "../extensions/loader.ts";
+import type { LoadExtensionsResult } from "../extensions/types.ts";
 import { canonicalizePath, isLocalPath, isUnderPath, resolvePath } from "../utils/paths.ts";
 import { stripBom } from "../utils/text.ts";
 import { type ContextFile, loadProjectContextFiles } from "./context-files.ts";

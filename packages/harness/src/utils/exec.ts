@@ -1,7 +1,7 @@
 /** 扩展与自定义工具共用的命令执行工具。 */
 
 import { spawn } from "node:child_process";
-import { waitForChildProcess } from "../utils/child-process.ts";
+import { waitForChildProcess } from "./child-process.ts";
 
 export interface ExecOptions {
 	/** 取消命令。 */

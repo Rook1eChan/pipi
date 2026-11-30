@@ -1,7 +1,7 @@
 import { getAgentDir } from "../config.ts";
-import { DefaultPackageManager } from "../core/package-manager.ts";
 import { ModelRuntime } from "../model-runtime/runtime.ts";
 import { ResourceLoader } from "../resources/loader.ts";
+import { DefaultPackageManager } from "../resources/package-manager.ts";
 import { collectSettingsDiagnostics } from "../settings/diagnostics.ts";
 import { SettingsManager } from "../settings/manager.ts";
 import { toResourceSettings } from "../settings/resource-settings.ts";

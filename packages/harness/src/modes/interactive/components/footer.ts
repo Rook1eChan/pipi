@@ -2,7 +2,7 @@ import { isAbsolute, relative, resolve, sep } from "node:path";
 import type { Usage } from "@pipi/llm";
 import { type Component, truncateToWidth, visibleWidth } from "@pipi/tui";
 import type { AgentSession } from "../../../agent-session/session.ts";
-import type { ReadonlyFooterDataProvider } from "../../../core/footer-data-provider.ts";
+import type { ReadonlyFooterDataProvider } from "../footer-data-provider.ts";
 import { theme } from "../theme/theme.ts";
 
 interface UsageTotals {

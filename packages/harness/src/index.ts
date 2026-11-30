@@ -6,12 +6,12 @@ export * from "./agent-session/services.ts";
 export * from "./agent-session/session.ts";
 export * from "./agent-session/types.ts";
 export * from "./cli/args.ts";
+export * from "./commands/slash-commands.ts";
 export * from "./compaction/index.ts";
 export * from "./config.ts";
-export * from "./core/event-bus.ts";
-export * from "./core/exec.ts";
-export * from "./core/extensions/loader.ts";
-export * from "./core/extensions/runner.ts";
+export * from "./extensions/event-bus.ts";
+export * from "./extensions/loader.ts";
+export * from "./extensions/runner.ts";
 export type {
 	Extension,
 	ExtensionAPI,
@@ -29,12 +29,9 @@ export type {
 	RegisteredCommand,
 	RegisteredTool,
 	ToolDefinition as ExtensionToolDefinition,
-} from "./core/extensions/types.ts";
-export { defineTool, isToolCallEventType } from "./core/extensions/types.ts";
-export * from "./core/extensions/wrapper.ts";
-export * from "./core/package-manager.ts";
-export * from "./core/pi-manifest.ts";
-export * from "./core/slash-commands.ts";
+} from "./extensions/types.ts";
+export { defineTool, isToolCallEventType } from "./extensions/types.ts";
+export * from "./extensions/wrapper.ts";
 export * from "./main.ts";
 export * from "./model-runtime/attribution.ts";
 export * from "./model-runtime/credentials.ts";
@@ -54,6 +51,8 @@ export * from "./resources/context-files.ts";
 export * from "./resources/diagnostics.ts";
 export * from "./resources/ignore.ts";
 export * from "./resources/loader.ts";
+export * from "./resources/package-manager.ts";
+export * from "./resources/pi-manifest.ts";
 export * from "./resources/prompt-templates.ts";
 export * from "./resources/resolver.ts";
 export * from "./resources/settings.ts";
@@ -94,6 +93,7 @@ export * from "./tools/support/truncate.ts";
 export * from "./tools/write.ts";
 export * from "./usage-totals.ts";
 export * from "./utils/abort.ts";
+export * from "./utils/exec.ts";
 export * from "./utils/frontmatter.ts";
 export * from "./utils/git.ts";
 export * from "./utils/images/mime.ts";

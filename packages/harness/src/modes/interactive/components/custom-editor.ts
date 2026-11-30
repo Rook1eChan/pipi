@@ -1,5 +1,5 @@
 import { Editor, type EditorOptions, type EditorTheme, type TUI, visibleWidth } from "@pipi/tui";
-import type { AppKeybinding, KeybindingsManager } from "../../../core/keybindings.ts";
+import type { AppKeybinding, KeybindingsManager } from "../keybindings.ts";
 import type { StatusIndicator } from "./status-indicator.ts";
 
 export type CustomEditorOptions = EditorOptions & {

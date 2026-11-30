@@ -1,5 +1,5 @@
 import { type Component, getKeybindings, type Keybinding, Loader, type TUI, truncateToWidth } from "@pipi/tui";
-import type { WorkingIndicatorOptions } from "../../../core/extensions/types.ts";
+import type { WorkingIndicatorOptions } from "../../../extensions/types.ts";
 import { theme } from "../theme/theme.ts";
 
 export type StatusIndicatorKind = "working" | "retry" | "compaction" | "branchSummary";

@@ -2,8 +2,8 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { createEventBus } from "../../src/core/event-bus.ts";
-import { readPiManifest } from "../../src/core/pi-manifest.ts";
+import { createEventBus } from "../../src/extensions/event-bus.ts";
+import { readPiManifest } from "../../src/resources/pi-manifest.ts";
 import { parseGitUrl } from "../../src/utils/git.ts";
 
 describe("event bus", () => {
@@ -80,7 +80,7 @@ describe("git source parsing", () => {
 	});
 
 	it("rejects local paths and unsafe paths", () => {
-		expect(parseGitUrl("./local/path")).toBeNull();
+		expect(parseGitUrl("../core/local/path")).toBeNull();
 		expect(parseGitUrl("https://github.com/user/../evil")).toBeNull();
 	});
 });

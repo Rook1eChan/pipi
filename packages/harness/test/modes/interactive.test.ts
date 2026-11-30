@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createAgentSession } from "../../src/agent-session/factory.ts";
 import { AgentSessionRuntime } from "../../src/agent-session/runtime.ts";
 import type { AgentModelRuntime } from "../../src/agent-session/types.ts";
-import { InteractiveMode } from "../../src/modes/interactive/mode.ts";
+import { InteractiveMode } from "../../src/modes/interactive/interactive-mode.ts";
 import { SessionManager } from "../../src/session/manager.ts";
 import { assistantMessage, model, streamFrom } from "../compaction/fixtures.ts";
 

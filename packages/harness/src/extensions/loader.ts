@@ -14,12 +14,12 @@ import { createJiti } from "jiti/static";
 import * as _bundledTypebox from "typebox";
 import * as _bundledTypeboxCompile from "typebox/compile";
 import * as _bundledTypeboxValue from "typebox/value";
-import { getAgentDir, PROJECT_CONFIG_DIR } from "../../config.ts";
-import { createSyntheticSourceInfo } from "../../resources/source-info.ts";
-import { resolvePath } from "../../utils/paths.ts";
-import { createEventBus, type EventBus } from "../event-bus.ts";
-import { type ExecOptions, execCommand } from "../exec.ts";
-import { readPiManifest } from "../pi-manifest.ts";
+import { getAgentDir, PROJECT_CONFIG_DIR } from "../config.ts";
+import { readPiManifest } from "../resources/pi-manifest.ts";
+import { createSyntheticSourceInfo } from "../resources/source-info.ts";
+import { type ExecOptions, execCommand } from "../utils/exec.ts";
+import { resolvePath } from "../utils/paths.ts";
+import { createEventBus, type EventBus } from "./event-bus.ts";
 import type {
 	EntryRenderer,
 	Extension,

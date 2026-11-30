@@ -11,7 +11,7 @@ import {
 	watchFile,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { findGitPaths } from "../utils/git.ts";
+import { findGitPaths } from "../../utils/git.ts";
 
 const FS_WATCH_RETRY_DELAY_MS = 5000;
 

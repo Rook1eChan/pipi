@@ -39,29 +39,28 @@ import type {
 	TUI,
 } from "@pipi/tui";
 import type { Static, TSchema } from "typebox";
-
-import type { CompactionPreparation, CompactionResult } from "../../compaction/index.ts";
-import type { BuildSystemPromptOptions } from "../../prompt/system-prompt.ts";
-import type { SourceInfo } from "../../resources/source-info.ts";
-import type { SessionManager } from "../../session/manager.ts";
-import type { CustomMessage } from "../../session/messages.ts";
-import type { BranchSummaryEntry, CompactionEntry, CustomEntry, SessionEntry } from "../../session/types.ts";
-import type { ShellToolDetails as BashToolDetails, ShellToolInput as BashToolInput } from "../../tools/bash.ts";
-import type { EditToolDetails, EditToolInput } from "../../tools/edit.ts";
-import type { FindToolDetails, FindToolInput } from "../../tools/find.ts";
-import type { GrepToolDetails, GrepToolInput } from "../../tools/grep.ts";
-import type { LsToolDetails, LsToolInput } from "../../tools/ls.ts";
-import type { PowerShellToolDetails, PowerShellToolInput } from "../../tools/powershell.ts";
-import type { ReadToolDetails, ReadToolInput } from "../../tools/read.ts";
-import type { WriteToolInput } from "../../tools/write.ts";
-import type { EventBus } from "../event-bus.ts";
-import type { ExecOptions, ExecResult } from "../exec.ts";
-import type { SlashCommandInfo } from "../slash-commands.ts";
+import type { SlashCommandInfo } from "../commands/slash-commands.ts";
+import type { CompactionPreparation, CompactionResult } from "../compaction/index.ts";
+import type { BuildSystemPromptOptions } from "../prompt/system-prompt.ts";
+import type { SourceInfo } from "../resources/source-info.ts";
+import type { SessionManager } from "../session/manager.ts";
+import type { CustomMessage } from "../session/messages.ts";
+import type { BranchSummaryEntry, CompactionEntry, CustomEntry, SessionEntry } from "../session/types.ts";
+import type { ShellToolDetails as BashToolDetails, ShellToolInput as BashToolInput } from "../tools/bash.ts";
+import type { EditToolDetails, EditToolInput } from "../tools/edit.ts";
+import type { FindToolDetails, FindToolInput } from "../tools/find.ts";
+import type { GrepToolDetails, GrepToolInput } from "../tools/grep.ts";
+import type { LsToolDetails, LsToolInput } from "../tools/ls.ts";
+import type { PowerShellToolDetails, PowerShellToolInput } from "../tools/powershell.ts";
+import type { ReadToolDetails, ReadToolInput } from "../tools/read.ts";
+import type { WriteToolInput } from "../tools/write.ts";
+import type { ExecOptions, ExecResult } from "../utils/exec.ts";
+import type { EventBus } from "./event-bus.ts";
 
 export type { Provider } from "@pipi/llm";
-export type { BuildSystemPromptOptions } from "../../prompt/system-prompt.ts";
-export type { ExecOptions, ExecResult } from "../exec.ts";
-export type { SlashCommandInfo, SlashCommandSource } from "../slash-commands.ts";
+export type { SlashCommandInfo, SlashCommandSource } from "../commands/slash-commands.ts";
+export type { BuildSystemPromptOptions } from "../prompt/system-prompt.ts";
+export type { ExecOptions, ExecResult } from "../utils/exec.ts";
 export type { AgentToolResult, AgentToolUpdateCallback, ToolExecutionMode };
 export type AppKeybinding = string;
 

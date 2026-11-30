@@ -4,9 +4,9 @@
 
 import type { AgentMessage } from "@pipi/agent";
 import type { ImageContent, Model, Provider, ProviderHeaders } from "@pipi/llm";
-import type { BuildSystemPromptOptions } from "../../prompt/system-prompt.ts";
-import type { ResourceDiagnostic } from "../../resources/diagnostics.ts";
-import type { SessionManager } from "../../session/manager.ts";
+import type { BuildSystemPromptOptions } from "../prompt/system-prompt.ts";
+import type { ResourceDiagnostic } from "../resources/diagnostics.ts";
+import type { SessionManager } from "../session/manager.ts";
 import type {
 	BeforeAgentStartEvent,
 	BeforeAgentStartEventResult,

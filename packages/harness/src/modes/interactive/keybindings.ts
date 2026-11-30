@@ -8,8 +8,8 @@ import {
 	TUI_KEYBINDINGS,
 	KeybindingsManager as TuiKeybindingsManager,
 } from "@pipi/tui";
-import { getAgentDir } from "../config.ts";
-import { stripBom } from "../utils/text.ts";
+import { getAgentDir } from "../../config.ts";
+import { stripBom } from "../../utils/text.ts";
 
 export interface AppKeybindings {
 	"app.interrupt": true;

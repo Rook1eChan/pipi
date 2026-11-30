@@ -1,7 +1,5 @@
 /**
  * 交互模式：把 AgentSession、TUI、组件、选择器与扩展 UI 组织成常驻终端应用。
- *
- * 默认使用备用屏；设置 `tuiMode: "regular"` 或 `--tui-mode regular` 时使用主屏。
  */
 
 import {
@@ -21,12 +19,10 @@ import type { ExtensionHost } from "../../agent-session/extension-host.ts";
 import type { AgentSessionRuntime } from "../../agent-session/runtime.ts";
 import type { AgentSession } from "../../agent-session/session.ts";
 import { processFileArguments } from "../../cli/file-processor.ts";
-import { execCommand } from "../../core/exec.ts";
-import type { ExtensionUIContext } from "../../core/extensions/types.ts";
-import { FooterDataProvider } from "../../core/footer-data-provider.ts";
-import { KeybindingsManager as AppKeybindingsManager } from "../../core/keybindings.ts";
+import type { ExtensionUIContext } from "../../extensions/types.ts";
 import { listSessions } from "../../session/discovery.ts";
 import { getDefaultSessionDir } from "../../session/manager.ts";
+import { execCommand } from "../../utils/exec.ts";
 import { createChatViewport } from "./chat-viewport.ts";
 import {
 	AssistantMessageComponent,
@@ -36,6 +32,8 @@ import {
 	ToolExecutionComponent,
 	UserMessageComponent,
 } from "./components/index.ts";
+import { FooterDataProvider } from "./footer-data-provider.ts";
+import { KeybindingsManager as AppKeybindingsManager } from "./keybindings.ts";
 import {
 	ModelSelectorComponent,
 	SessionSelectorComponent,

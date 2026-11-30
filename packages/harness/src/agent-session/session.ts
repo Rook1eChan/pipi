@@ -21,13 +21,13 @@ import {
 	type RetryCallbacks,
 	type Usage,
 } from "@pipi/llm";
+import type { SlashCommandInfo } from "../commands/slash-commands.ts";
 import { collectEntriesForBranchSummary, generateBranchSummary } from "../compaction/branch-summarization.ts";
 import { compact, prepareCompaction } from "../compaction/compaction.ts";
 import { calculateContextTokens, estimateContextTokens, estimateTokens } from "../compaction/estimate.ts";
 import { shouldCompact } from "../compaction/index.ts";
 import type { CompactionPreparation, CompactionResult } from "../compaction/types.ts";
 import { contentText } from "../compaction/utils.ts";
-import type { SlashCommandInfo } from "../core/slash-commands.ts";
 import { ModelRuntime } from "../model-runtime/runtime.ts";
 import { type BuildSystemPromptOptions, buildSystemPrompt } from "../prompt/system-prompt.ts";
 import type { ResourceExtensionPaths } from "../resources/loader.ts";

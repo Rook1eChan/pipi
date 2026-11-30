@@ -3,10 +3,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it } from "vitest";
-import { createEventBus } from "../../src/core/event-bus.ts";
-import { createExtensionRuntime, loadExtensionFromFactory, loadExtensions } from "../../src/core/extensions/loader.ts";
-import { ExtensionRunner } from "../../src/core/extensions/runner.ts";
-import type { Extension, ExtensionError } from "../../src/core/extensions/types.ts";
+import { createEventBus } from "../../src/extensions/event-bus.ts";
+import { createExtensionRuntime, loadExtensionFromFactory, loadExtensions } from "../../src/extensions/loader.ts";
+import { ExtensionRunner } from "../../src/extensions/runner.ts";
+import type { Extension, ExtensionError } from "../../src/extensions/types.ts";
 import { SessionManager } from "../../src/session/manager.ts";
 
 const dirs: string[] = [];

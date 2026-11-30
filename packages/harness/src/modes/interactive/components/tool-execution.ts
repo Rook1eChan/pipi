@@ -15,7 +15,7 @@ import {
 	type Theme,
 	type TUI,
 } from "@pipi/tui";
-import type { ToolRenderContext, ToolRenderResultOptions } from "../../../core/extensions/types.ts";
+import type { ToolRenderContext, ToolRenderResultOptions } from "../../../extensions/types.ts";
 import { theme } from "../theme/theme.ts";
 
 const FALLBACK_PREVIEW_LINES = 10;

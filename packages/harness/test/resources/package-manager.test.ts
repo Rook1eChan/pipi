@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { DefaultPackageManager } from "../../src/core/package-manager.ts";
+import { DefaultPackageManager } from "../../src/resources/package-manager.ts";
 import { SettingsManager } from "../../src/settings/manager.ts";
 
 const dirs: string[] = [];

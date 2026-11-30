@@ -64,8 +64,8 @@ function getNpmVersionRange(version: string | undefined): string | undefined {
 	return version ? (validRange(version) ?? undefined) : undefined;
 }
 
-import type { ResolvedPaths, ResolvedResource } from "../resources/resolver.ts";
-import type { PathMetadata } from "../resources/source-info.ts";
+import type { ResolvedPaths, ResolvedResource } from "./resolver.ts";
+import type { PathMetadata } from "./source-info.ts";
 
 export type MissingSourceAction = "install" | "skip" | "error";
 

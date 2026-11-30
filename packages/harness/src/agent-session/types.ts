@@ -69,7 +69,7 @@ export interface AgentExtensionHost {
 	invalidate?(reason: string): void;
 
 	getTools?(): ToolDefinition<unknown, unknown>[];
-	getCommands?(): import("../core/extensions/types.ts").SlashCommandInfo[];
+	getCommands?(): import("../extensions/types.ts").SlashCommandInfo[];
 	executeCommand?(name: string, args: string): Promise<boolean>;
 	getSystemPromptOptions?(): BuildSystemPromptOptions;
 
@@ -133,7 +133,7 @@ export interface AgentSessionServices {
 	settingsManager: SettingsManager;
 	modelRuntime: AgentModelRuntime;
 	resourceLoader: ResourceLoader;
-	packageManager: import("../core/package-manager.ts").DefaultPackageManager;
+	packageManager: import("../resources/package-manager.ts").DefaultPackageManager;
 	diagnostics: SettingsDiagnostic[];
 }
 
