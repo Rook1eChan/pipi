@@ -76,6 +76,13 @@ export function createExtensionHost(options: CreateExtensionHostOptions): Extens
 	const host: ExtensionHost = {
 		runner,
 
+		async executeCommand(name, args) {
+			const command = runner.getCommand(name);
+			if (!command) return false;
+			await command.handler(args, runner.createCommandContext());
+			return true;
+		},
+
 		getCommands() {
 			return runner.getRegisteredCommands().map((command) => ({
 				name: command.invocationName,

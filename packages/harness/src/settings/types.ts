@@ -3,6 +3,9 @@ import type { ThinkingLevel, Transport } from "@pipi/llm";
 /** 配置作用域：agent 为全局级，project 为项目级。 */
 export type SettingsScope = "agent" | "project";
 
+/** 交互模式的布局：主屏或备用屏。 */
+export type TuiMode = "regular" | "fullscreen";
+
 export interface CompactionSettingsFile {
 	enabled?: boolean;
 	reserveTokens?: number;
@@ -27,7 +30,6 @@ export interface RetrySettings {
 	provider?: ProviderRetrySettings;
 }
 
-export type TuiMode = "regular" | "fullscreen";
 export type FullscreenExitOutput = "transcript" | "resume-hint";
 export type FullscreenScrollbar = "hidden" | "auto" | "always";
 export type MermaidRenderingMode = "off" | "final" | "streaming";
@@ -86,6 +88,7 @@ export interface Settings {
 	steeringMode?: "all" | "single";
 	followUpMode?: "all" | "single";
 	theme?: string;
+	tuiMode?: TuiMode;
 	compaction?: CompactionSettingsFile;
 	branchSummary?: BranchSummarySettings;
 	retry?: RetrySettings;
@@ -123,7 +126,6 @@ export interface Settings {
 	httpProxy?: string;
 	httpIdleTimeoutMs?: number;
 	websocketConnectTimeoutMs?: number;
-	tuiMode?: TuiMode;
 	fullscreenExitOutput?: FullscreenExitOutput;
 	fullscreenScrollbar?: FullscreenScrollbar;
 	fullscreenCopyOnSelect?: boolean;

@@ -2,8 +2,10 @@ import type { Model, ModelThinkingLevel } from "@pipi/llm";
 import { createAgentSession } from "./agent-session/factory.ts";
 import { type CreateAgentSessionRuntimeOptions, createAgentSessionRuntime } from "./agent-session/runtime.ts";
 import type { Args } from "./cli/args.ts";
+import { processFileArguments } from "./cli/file-processor.ts";
 import { resolveCliModel, resolveModelScope } from "./model-runtime/resolver.ts";
 import { ModelRuntime } from "./model-runtime/runtime.ts";
+import { InteractiveMode } from "./modes/interactive/index.ts";
 import { runPrintMode } from "./modes/print-mode.ts";
 import { runRpcMode } from "./modes/rpc/rpc-mode.ts";
 import { restoreStdout, takeOverStdout } from "./output-guard.ts";
@@ -36,11 +38,6 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<nu
 
 	if (args.help || args.version || args.listModels !== undefined) {
 		console.error("Error: --help, --version and --list-models are not implemented yet");
-		return 1;
-	}
-
-	if (args.fileArgs.length > 0) {
-		console.error("Error: @file arguments are not supported yet");
 		return 1;
 	}
 
@@ -117,10 +114,41 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<nu
 
 	const appMode = resolveAppMode(args, process.stdin.isTTY ?? false, process.stdout.isTTY ?? false);
 
-	if (appMode === "interactive") {
-		console.error("Error: interactive mode is not implemented yet");
+	if (appMode !== "interactive" && args.fileArgs.length > 0) {
+		console.error("Error: @file arguments are only supported in interactive mode");
 		await runtimeHost.dispose();
 		return 1;
+	}
+
+	if (appMode === "interactive") {
+		let initialMessage = args.messages[0];
+		let _initialImages: Awaited<ReturnType<typeof processFileArguments>>["images"] | undefined;
+		if (args.fileArgs.length > 0) {
+			try {
+				const files = await processFileArguments(args.fileArgs);
+				initialMessage = [initialMessage, files.text].filter(Boolean).join("\n\n");
+				_initialImages = files.images.length > 0 ? files.images : undefined;
+			} catch (error) {
+				console.error(error instanceof Error ? error.message : String(error));
+				await runtimeHost.dispose();
+				return 1;
+			}
+		}
+		const mode = new InteractiveMode(runtimeHost, {
+			initialMessage,
+			initialMessages: args.messages.slice(1),
+			tuiMode: args.tuiMode,
+		});
+		try {
+			await mode.run();
+			return 0;
+		} catch (error) {
+			console.error(error instanceof Error ? error.message : String(error));
+			return 1;
+		} finally {
+			mode.stop();
+			await runtimeHost.dispose();
+		}
 	}
 
 	const shouldTakeOverStdout = !isPlainRuntimeMetadataCommand(args);

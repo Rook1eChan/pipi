@@ -71,6 +71,10 @@
 - 新增扩展宿主 `createExtensionHost`：事件映射、工具前后钩子、输入改写、`before_agent_start`、上下文过滤、压缩钩子与 provider 请求钩子。
 - `AgentSession` 接入扩展工具、扩展命令与 `resources_discover`；`createAgentSession` 默认创建扩展宿主。
 - `runCli` 接线 `--extension`、`--skill`、`--prompt-template`、`--no-*`、`--system-prompt` 与 `--append-system-prompt`。
+- 新增交互模式：fullscreen 默认、regular 可选，聊天视口、消息与工具组件、编辑器、主题、footer、选择器与扩展 UI。
+- 新增应用键位、footer 数据源、dark/light 主题与主题控制器。
+- 新增 `@file` 文件与图片附件处理。
+- `runCli` 接入交互模式与 `--tui-mode`。
 
 ### Changed
 

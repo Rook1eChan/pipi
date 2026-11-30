@@ -20,6 +20,7 @@
 - 新增 `Markdown`、`LaTeX` 降级渲染、`Image` 组件与 `SelectList`、`SettingsList`、`ScrollView`。
 - 新增 `Fuzzy` 匹配与 `CombinedAutocompleteProvider`。
 - 新增 `LayoutNode` 基础类型。
+- 新增备用屏 `TuiAltScreen`、布局引擎、搜索与闪烁组件。
 
 ### Changed
 

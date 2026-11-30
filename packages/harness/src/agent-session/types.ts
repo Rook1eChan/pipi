@@ -70,6 +70,7 @@ export interface AgentExtensionHost {
 
 	getTools?(): ToolDefinition<unknown, unknown>[];
 	getCommands?(): import("../core/extensions/types.ts").SlashCommandInfo[];
+	executeCommand?(name: string, args: string): Promise<boolean>;
 	getSystemPromptOptions?(): BuildSystemPromptOptions;
 
 	emitBeforeAgentStart?(

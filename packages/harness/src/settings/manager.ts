@@ -492,6 +492,15 @@ export class SettingsManager {
 		return typeof this.settings.theme === "string" ? this.settings.theme : undefined;
 	}
 
+	getTuiMode(): "regular" | "fullscreen" {
+		return this.settings.tuiMode === "regular" ? "regular" : "fullscreen";
+	}
+
+	setTuiMode(mode: "regular" | "fullscreen"): void {
+		this.agentSettings.tuiMode = mode;
+		this.markAgentModified("tuiMode");
+	}
+
 	setTheme(theme: string): void {
 		this.agentSettings.theme = theme;
 		this.markAgentModified("theme");

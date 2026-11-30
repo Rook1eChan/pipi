@@ -46,6 +46,7 @@ export * from "./model-runtime/remote-catalog.ts";
 export * from "./model-runtime/resolver.ts";
 export * from "./model-runtime/runtime.ts";
 export * from "./modes/index.ts";
+export * from "./modes/interactive/index.ts";
 export * from "./output-guard.ts";
 export * from "./prompt/system-prompt.ts";
 export * from "./resolve-config-value.ts";

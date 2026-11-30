@@ -67,6 +67,7 @@ export {
 	type TuiStopOptions,
 	visibleWidth,
 } from "./tui.ts";
+export { TuiAltScreen, type TuiAltScreenOptions } from "./tui-alt-screen.ts";
 export { TuiMainScreen } from "./tui-main-screen.ts";
 export {
 	extractSegments,

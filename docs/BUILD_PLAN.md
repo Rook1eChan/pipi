@@ -127,6 +127,7 @@
 | D-099 | 课程 19 的 prompt 预检回调 | 给 `AgentSession.prompt` 增加可选 `preflightResult`，照原项目在交给 agent 前通知成功、前置失败通知失败 | 生效 | 2026-11-30 |
 | D-100 | 课程 19 后置的运行模式能力 | 扩展 UI、`bash`/`abort_bash`、`cycle_model`/`cycle_thinking_level`、`export_html`、扩展命令的 `get_commands` 均后置 | 生效 | 2026-11-30 |
 | D-101 | 课程 19 的 CLI 入口范围 | 增加 `runCli`，不添加 `bin`；`interactive` 留给课程 23；本课只接 `--session` 与 `--no-session`；`RpcClient` 默认路径 `dist/main.js` | 生效 | 2026-11-30 |
+| D-102 | 课程 23 对齐上游交互模式 | fullscreen 默认、`regular` 可选；`@file`、选择器、mermaid/语法高亮完整实现；OAuth 选择器按 D-019 舍弃 | 生效 | 2026-11-30 |
 
 维护规则：
 
@@ -137,7 +138,7 @@
 
 ## 4. 当前已批准任务
 
-课程 01–05、07、09–14 已完成并验收；课程 06 暂缓，课程 08 跳过。后续课程在 B 确认后按任务表推进。
+课程 01–05、07、09–22 已完成并验收；课程 06 暂缓，课程 08 跳过；课程 23 B 已确认，实现中。
 
 | 任务 ID | 课程 | 目标与范围 | 涉及文件/模块 | 依赖 | 测试与验收 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -216,13 +217,11 @@
 | T-16-3 | 16 | trust store、需信任资源检测、信任判定 | `packages/harness/src/settings/{trust,project-trust}.ts` | T-16-1 | 祖先查询、null 删除、各类资源检测、信任顺序测试通过 | 已验收 |
 | T-16-4 | 16 | CLI 参数解析与诊断 | `packages/harness/src/cli/args.ts` | 无 | 各组 flag、重复参数、`--`、`@file`、未知 flag 测试通过 | 已验收 |
 | T-16-5 | 16 | 启动编排、环境变量路径、导出、测试与 changelog | `packages/harness/src/startup.ts`、`config.ts`、`index.ts` | T-16-2..4 | bootstrap/trust/runtime 顺序与快照测试通过；`check`、测试通过 | 已验收 |
-
 | T-17-1 | 17 | 事件类型、配置与依赖接口、`AgentSessionServices` | `packages/harness/src/agent-session/{types,events,services}.ts` | T-16-5 | 服务创建、诊断、依赖注入测试通过 | 已验收 |
 | T-17-2 | 17 | `AgentSession` 核心：输入、队列、事件、持久化 | `packages/harness/src/agent-session/session.ts` | T-17-1 | prompt/steer/followUp、事件顺序、落盘测试通过 | 已验收 |
 | T-17-3 | 17 | 模型/思考/工具切换、系统提示重建、`reload()` | `packages/harness/src/agent-session/session.ts` | T-17-2 | 模型与工具切换、提示重建、资源重载测试通过 | 已验收 |
 | T-17-4 | 17 | 压缩、重试、树导航、统计、JSONL 导出 | `packages/harness/src/agent-session/session.ts` | T-17-2、T-17-3 | 阈值/溢出/手动压缩、重试与摘要事件、导航与统计测试通过 | 已验收 |
 | T-17-5 | 17 | `createAgentSession`、`AgentSessionRuntime`、导出、测试、changelog | `packages/harness/src/agent-session/{factory,runtime}.ts`、`index.ts` | T-17-2..4 | 创建、恢复、切换、分叉与导出测试通过 | 已验收 |
-
 | T-18-0 | 18 | 支撑文件：`resolve-config-value`、`abort`、`json`、`management-http`、`pi-user-agent`、`telemetry` | `packages/harness/src/{resolve-config-value,telemetry}.ts`、`packages/harness/src/utils/{abort,json,management-http,pi-user-agent}.ts` | T-17-5 | 配置值、注释解析、重试、遥测与中止测试通过 | 已验收 |
 | T-18-1 | 18 | `models-json.ts`、`models-store.ts`、`credentials.ts` | `packages/harness/src/model-runtime/{models-json,models-store,credentials}.ts` | T-18-0 | models.json 校验、FileModelsStore、runtime key overlay 测试通过 | 已验收 |
 | T-18-2 | 18 | `provider-composer.ts` 与配置值解析 | `packages/harness/src/model-runtime/provider-composer.ts` | T-18-1 | 组合、覆盖、认证、headers、回退测试通过 | 已验收 |
@@ -230,7 +229,6 @@
 | T-18-4 | 18 | `remote-catalog.ts`、`attribution.ts` | `packages/harness/src/model-runtime/{remote-catalog,attribution}.ts` | T-18-3 | 缓存、304、离线、归因头测试通过 | 已验收 |
 | T-18-5 | 18 | `resolver.ts` | `packages/harness/src/model-runtime/resolver.ts` | T-18-3 | 精确/模糊/别名/思考后缀/scope/初始模型/恢复测试通过 | 已验收 |
 | T-18-6 | 18 | 接入 services/factory、导出、测试、changelog | `packages/harness/src/model-runtime/*`、`packages/harness/src/agent-session/*`、`index.ts`、`CHANGELOG.md` | T-18-3..5 | 默认真实运行时、模型选择、归因、fake runtime 兼容测试通过 | 已验收 |
-
 | T-19-1 | 19 | `output-guard` | `packages/harness/src/output-guard.ts` | T-18-6 | 接管、串行写、背压、flush、restore 测试通过 | 已验收 |
 | T-19-2 | 19 | JSONL 与 JSON 事件 | `packages/harness/src/modes/{jsonl,json-event}.ts` | T-19-1 | 分行、去 partial、工具调用补全字段测试通过 | 已验收 |
 | T-19-3 | 19 | `prompt` 预检回调与 text/JSON 单次模式 | `packages/harness/src/agent-session/session.ts`、`packages/harness/src/modes/print-mode.ts` | T-19-2 | text 输出、退出码、JSON 头与事件顺序测试通过 | 已验收 |
@@ -238,7 +236,6 @@
 | T-19-5 | 19 | RPC 客户端 | `packages/harness/src/modes/rpc/rpc-client.ts` | T-19-4 | 请求关联、事件分发、退出清理测试通过 | 已验收 |
 | T-19-6 | 19 | `runCli` 接线 | `packages/harness/src/main.ts` | T-19-3..5 | 模式选择、模型/api key/scope、会话选择、退出码测试通过 | 已验收 |
 | T-19-7 | 19 | 导出、changelog、验收 | `packages/harness/src/{index,modes/index}.ts`、`CHANGELOG.md` | T-19-1..6 | `npm run check` 与 harness 测试通过 | 已验收 |
-
 | T-20-1 | 20 | 扩展基础模块 | `packages/harness/src/core/{event-bus,exec,pi-manifest,slash-commands}.ts`、`utils/{child-process,git}.ts` | T-19-7 | 事件订阅、命令捕获、manifest、git source 解析测试通过 | 已验收 |
 | T-20-2 | 20 | 扩展类型、loader、wrapper | `packages/harness/src/core/extensions/{types,loader,wrapper,index}.ts`、`packages/tui/src/index.ts` | T-20-1 | 工厂注册、装载错误、缓存、工具包装测试通过 | 已验收 |
 | T-20-3 | 20 | `ExtensionRunner` | `packages/harness/src/core/extensions/runner.ts` | T-20-2 | 事件分发、错误隔离、上下文失效、命令/flag 测试通过 | 已验收 |
@@ -246,14 +243,12 @@
 | T-20-5 | 20 | 扩展宿主与 AgentSession 钩子 | `packages/harness/src/agent-session/{extension-host,session,types,events}.ts` | T-20-3, T-20-4 | 工具钩子、输入改写、消息替换、压缩取消测试通过 | 已验收 |
 | T-20-6 | 20 | services/factory/runCli/RPC 接线 | `packages/harness/src/agent-session/{services,factory}.ts`、`main.ts`、`modes/rpc/*` | T-20-5 | 真实装载、工具注册、`get_commands` 扩展命令测试通过 | 已验收 |
 | T-20-7 | 20 | 导出、测试、changelog、验收 | `packages/harness/src/index.ts`、测试、`CHANGELOG.md` | T-20-1..6 | `npm run check` 与 harness 全量测试通过 | 已验收 |
-
 | T-21-1 | 21 | 终端文本工具与按键解析 | `packages/tui/src/{utils,keys}.ts` | T-20-7 | 宽字符、切片、截断、按键匹配测试通过 | 已验收 |
 | T-21-2 | 21 | 终端颜色与 stdin 缓冲 | `packages/tui/src/{terminal-colors,stdin-buffer}.ts` | T-21-1 | 颜色响应、转义序列切分、粘贴测试通过 | 已验收 |
 | T-21-3 | 21 | 终端适配与占位能力 | `packages/tui/src/terminal.ts`、`native-*.ts`、`terminal-image.ts` | T-21-2 | raw mode、写入、resize、能力测试通过 | 已验收 |
 | T-21-4 | 21 | 键位管理 | `packages/tui/src/keybindings.ts` | T-21-1 | 默认键位、覆盖、冲突测试通过 | 已验收 |
 | T-21-5 | 21 | TUI 渲染内核与主屏 | `packages/tui/src/{tui,tui-main-screen}.ts` | T-21-3、T-21-4 | 帧渲染、差量、overlay、焦点测试通过 | 已验收 |
 | T-21-6 | 21 | 导出、测试、changelog、验收 | `packages/tui/src/index.ts`、测试、`CHANGELOG.md` | T-21-1..5 | `npm run check` 与 tui/harness 测试通过 | 已验收 |
-
 | T-22-1 | 22 | 基础文本与布局组件 | `packages/tui/src/components/{text,box,spacer,stack,v-stack,h-stack,truncated-text}.ts` | T-21-6 | 宽度、边框、对齐、截断测试通过 | 已验收 |
 | T-22-2 | 22 | 加载指示与鼠标区域 | `packages/tui/src/components/{loader,cancellable-loader,mouse-region}.ts` | T-22-1 | 动画、取消、鼠标区域测试通过 | 已验收 |
 | T-22-3 | 22 | 编辑器状态工具与补全 | `packages/tui/src/{kill-ring,undo-stack,word-navigation,fuzzy,autocomplete}.ts` | T-21-6 | 撤销、按词移动、模糊打分、候选合并测试通过 | 已验收 |
@@ -261,6 +256,14 @@
 | T-22-5 | 22 | Markdown、LaTeX、图片 | `packages/tui/src/components/{markdown,image}.ts`、`latex.ts` | T-22-1 | 标题/列表/代码块、流式、降级测试通过 | 已验收 |
 | T-22-6 | 22 | 列表、设置、滚动与布局节点 | `packages/tui/src/components/{select-list,settings-list,scroll-view}.ts`、`layout-node.ts` | T-22-1 | 选中、过滤、滚动、设置变更测试通过 | 已验收 |
 | T-22-7 | 22 | 导出、测试、changelog、验收 | `packages/tui/src/index.ts`、测试、`CHANGELOG.md` | T-22-1..6 | `npm run check` 与 tui 测试通过 | 已验收 |
+| T-23-1 | 23 | 备用屏与布局前置 | `packages/tui/src/layout.ts`、`tui-alt-screen.ts`、`alt-screen-search.ts`、`components/alt-screen-flash.ts` | T-22-7 | 布局分配、滚动、搜索、闪烁、主屏/备用屏切换测试通过 | 待用户验收 |
+| T-23-2 | 23 | 应用键位、主题、footer 数据源 | `packages/harness/src/core/{keybindings,footer-data-provider}.ts`、`modes/interactive/theme/*` | T-23-1 | 默认键位、覆盖、冲突、主题切换、分支与状态数据测试通过 | 待用户验收 |
+| T-23-3 | 23 | 聊天布局与消息组件 | `packages/harness/src/modes/interactive/chat-viewport.ts`、`components/*` | T-23-2 | 流式文本、工具开始/更新/结束、bash 输出、footer 统计测试通过 | 待用户验收 |
+| T-23-4 | 23 | 编辑器、输入管线与 `@file` | `components/custom-editor.ts`、`input.ts`、`cli/file-processor.ts` | T-23-3 | 提交、命令、bash、`@file`、排队、中断、清空测试通过 | 待用户验收 |
+| T-23-5 | 23 | 选择器完整实现 | `modes/interactive/selectors/*`（OAuth 除外） | T-23-3 | 打开、过滤、选择、取消、会话切换测试通过 | 待用户验收 |
+| T-23-6 | 23 | 扩展 UI 桥接 | `mode.ts` 的 `ExtensionUIContext`、widget/footer/header/editor 替换、快捷键 | T-23-4、T-23-5 | select/confirm/input/editor、widget、shortcut、会话失效测试通过 | 待用户验收 |
+| T-23-7 | 23 | 生命周期与 CLI 接线 | `mode.ts`、`event-renderer.ts`、`main.ts`、`modes/interactive/index.ts` | T-23-6 | 启动、初始消息、会话切换、退出、非 TTY 回退测试通过 | 待用户验收 |
+| T-23-8 | 23 | 导出、测试、changelog、验收 | `packages/harness/src/index.ts`、测试、`CHANGELOG.md` | T-23-1..7 | `npm run check`、tui/harness 测试通过 | 待用户验收 |
 
 ## 5. 任务模板
 
@@ -407,6 +410,9 @@
 | 2026-11-30 | 课程 22 实现完成；按授权标记验收通过 |
 | 2026-11-30 | 课程 20–22 全部完成：`npm run check` 退出码 0，vitest 79 文件 611 项通过 |
 | 2026-11-30 | 新增包级 `tsconfig.check.json` 与 GitHub Actions CI（check/test）；本地日常只查改动包 |
+| 2026-11-30 | 课程 23 B 确认：对齐上游 fullscreen 默认；批准 T-23-1 至 T-23-8 |
+| 2026-11-30 | T-23-1 代码移植完成：layout、TuiAltScreen、搜索、闪烁；包级 tsc 通过，待补测试 |
+| 2026-11-30 | T-23-1 至 T-23-8 实现完成：`npm run check` 退出码 0，harness 322 项、tui 22 项测试通过；进入待用户验收 |
 
 ## 7. 最终验收目标
 

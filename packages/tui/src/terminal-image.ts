@@ -74,8 +74,25 @@ export function deleteAllKittyImages(): string {
 	return "";
 }
 
-export function getKittyImageMetadata(_line: string): { imageId: number; rows: number } | undefined {
+export function getKittyImageMetadata(_line: string): { imageId: number; columns: number; rows: number } | undefined {
 	return undefined;
+}
+
+export interface KittyImagePlacement {
+	imageId: number;
+	transmissionGeneration: number;
+	transmissionBytes: number;
+	estimatedDecodedBytes: number;
+	sequence: string;
+	replacementLine: string;
+}
+
+export function getKittyImagePlacement(_line: string): KittyImagePlacement | undefined {
+	return undefined;
+}
+
+export function deleteAllKittyPlacements(): string {
+	return "";
 }
 
 export function cropKittyImageLine(line: string, _hiddenRows: number, _visibleRows: number): string {
