@@ -1,6 +1,7 @@
 {
 	"name": "pipi-monorepo",
 	"version": "0.0.0",
+	"description": "Terminal coding agent inspired by pi",
 	"private": true,
 	"type": "module",
 	"workspaces": [
