@@ -1,5 +1,11 @@
 # Development Rules
 
+## Lecture Archive
+
+- `docs/lecture/` contains archived course material: lessons, `BUILD_PLAN.md`, `LEARNING_PLAN.md`, `SOURCE_COVERAGE.md`, and `LECTURE_AGENTS.md`.
+- Do not modify files in `docs/lecture/` unless the user explicitly asks.
+- `docs/RELEASE.md` is project documentation and stays outside the archive.
+
 ## Conversational Style
 
 - Keep answers short and concise

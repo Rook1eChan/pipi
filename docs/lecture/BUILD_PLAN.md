@@ -296,7 +296,7 @@
 | T-24-10 | 24 | 模型数据生成与 `check:model-data` | `packages/llm/src/providers/data/*.json`、`packages/llm/scripts/`、`models.generated.ts`、根脚本 | T-24-3 | 生成、校验、offline build 通过 | 已验收 |
 | T-24-11 | 24 | eval harness、smoke 与文档评测 | `packages/eval/src/pi-harness.ts`、`*.eval.ts`、`scripts/run-evals.mjs`、`vitest.evals.config.ts` | T-24-6 | eval 能启动并写出 `results.json` 与 session 快照 | 已验收 |
 | T-24-12 | 24 | CI 门禁与 npm audit | `.github/workflows/ci.yml`、`npm-audit.yml`、`scripts/check-*.mjs`、shrinkwrap `--check` | T-24-7、T-24-10 | 各检查单独运行通过，CI 串联 build/check/install/test | 已验收 |
-| T-24-13 | 24 | 发布文档、覆盖清单与最终验收 | `docs/RELEASE.md`、`README.md`、`docs/24-build-release-evals.md`、`BUILD_PLAN.md`、`SOURCE_COVERAGE.md` | T-24-1..12 | 文档与实际命令一致；元命令、安装与 eval 限制有记录 | 已验收 |
+| T-24-13 | 24 | 发布文档、覆盖清单与最终验收 | `docs/RELEASE.md`、`README.md`、`docs/lecture/24-build-release-evals.md`、`BUILD_PLAN.md`、`SOURCE_COVERAGE.md` | T-24-1..12 | 文档与实际命令一致；元命令、安装与 eval 限制有记录 | 已验收 |
 
 ## 5. 任务模板
 

@@ -11,7 +11,7 @@ const docsHarness = createPiCodingAgentHarness({
 
 describeEval("Pipi documentation examples", { harness: docsHarness }, (it) => {
 	it("answers a question from the release documentation", { timeout: 180_000 }, async ({ run }) => {
-		const result = await run(`Read ${resolve(repositoryRoot, "docs/24-build-release-evals.md")}.
+		const result = await run(`Read ${resolve(repositoryRoot, "docs/lecture/24-build-release-evals.md")}.
 
 Answer with the workflow file that is triggered by a version tag. Respond with only the file path.`);
 

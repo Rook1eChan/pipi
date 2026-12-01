@@ -1,6 +1,6 @@
 # 构建与发布
 
-本文件说明 pipi 的本地构建、发布前检查、npm 发布与评测方式。课程讲解见 `24-build-release-evals.md`，决策见 `BUILD_PLAN.md` 决策表。
+本文件说明 pipi 的本地构建、发布前检查、npm 发布与评测方式。课程讲解见 `lecture/24-build-release-evals.md`，决策见 `lecture/BUILD_PLAN.md` 决策表。
 
 ## 1. 环境要求
 
@@ -188,4 +188,4 @@ packages/eval/.eval/<时间戳>_<uuid>/
 - 模型目录 JSON 产物发布到 R2。
 - 贡献者门禁 workflow。
 
-以上范围由 `BUILD_PLAN.md` 的 D-103 等决策确定。
+以上范围由 `lecture/BUILD_PLAN.md` 的 D-103 等决策确定。
