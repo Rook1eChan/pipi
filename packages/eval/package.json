@@ -1,21 +1,29 @@
 {
-  "name": "@pipi/eval",
-  "version": "0.0.0",
-  "private": true,
-  "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
-  },
-  "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "test": "vitest --run"
-  },
-  "dependencies": {
-    "@pipi/harness": "0.0.0"
-  }
+	"name": "@pipi/eval",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json",
+		"test": "vitest --run",
+		"clean": "node -e \"const fs=require('node:fs');for(const p of ['dist','.eval'])fs.rmSync(p,{recursive:true,force:true})\"",
+		"eval": "node scripts/run-evals.mjs"
+	},
+	"dependencies": {
+		"@pipi/harness": "^0.0.0"
+	},
+	"devDependencies": {
+		"ai": "5.0.295",
+		"tinyrainbow": "3.2.0",
+		"vitest-evals": "0.15.0",
+		"zod": "3.25.76"
+	}
 }

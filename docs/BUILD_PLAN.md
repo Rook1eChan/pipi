@@ -26,24 +26,55 @@
 
 本表是项目决策的唯一来源。课程文档、`LEARNING_PLAN.md`、`SOURCE_COVERAGE.md` 只引用，不重复记录。
 
+按决策对象分为四类：
+
+| 分类 | 数量 | 范围 |
+| --- | ---: | --- |
+| 3.1 项目架构与工程约定 | 11 | 仓库结构、包布局、构建与测试设施、代码分层 |
+| 3.2 命名与路径 | 11 | 包名、模块名、函数名、环境变量、配置目录、字段名 |
+| 3.3 课程组织与范围 | 47 | 课程拆分、顺序、每课交付范围、后置与舍弃 |
+| 3.4 实现设计与行为 | 27 | 协议、API、依赖、兼容性、具体算法与行为取舍 |
+
+### 3.1 项目架构与工程约定
+
 | ID | 决策（简述） | 详细内容 | 状态 | 日期 |
 | --- | --- | --- | --- | --- |
 | D-001 | 采用五包 monorepo | npm workspaces；目录 `packages/{llm,agent,tui,harness,eval}`；依赖方向 `llm ← agent ← harness`，`tui` 独立，`eval ← harness` | 生效 | 2026-10-29 |
-| D-002 | 包名与目录一致 | 包名 `@pipi/{llm,agent,tui,harness,eval}`；目录与包名同名 | 生效 | 2026-10-29 |
-| D-003 | coding-agent 重命名为 harness | 原项目 `pi-coding-agent` 在新项目对应 `@pipi/harness` / `packages/harness`；原项目路径不改 | 生效 | 2026-10-29 |
-| D-004 | 课程拆分为 00–24 | 25 门课程，按构建顺序组织；课程编号与文件名前缀一致（原为 00–25，课程 13 取消后前移，见 D-068） | 生效 | 2026-10-29 |
-| D-005 | 课程 00 不产出代码 | 只确定仓库级约定；配置与代码在课程 01 落地 | 生效 | 2026-10-29 |
 | D-006 | pipi 使用独立 Public 仓库 | `pipi/` 独立 Git 历史与 GitHub Public 仓库；`my-pi/` 只读 | 生效 | 2026-10-29 |
 | D-007 | 引入 Biome | 格式化与 lint 使用 Biome；不引入第二套格式化工具 | 生效 | 2026-10-29 |
 | D-008 | TypeScript 使用 NodeNext 单配置 | 不使用原项目 `Node16` + `NodeNext` 双配置 | 生效 | 2026-10-29 |
 | D-009 | 测试隔离先用临时目录 | 测试使用 `os.tmpdir()`，不写用户目录；完整隔离脚本后置到课程 24 | 生效 | 2026-10-29 |
-| D-010 | eval 包骨架阶段只建占位包 | 当前只保留空包与 smoke 测试；实现后置到课程 24 | 待课程 24 时生效 | 2026-10-29 |
-| D-011 | TUI 整体保留，复现深度后定 | 保留课程 21–23；全屏、鼠标、图片、latex 等深度在课程 21 学习时确定 | 待课程 21 时生效 | 2026-10-29 |
-| D-012 | tui/native 后置或简化 | 原生剪贴板、平台能力、原生图片能力后置或简化 | 待课程 21 时生效 | 2026-10-29 |
+| D-025 | 事件类型放在 types.ts | 事件依赖消息类型，同文件避免循环导入 | 生效 | 2026-11-03 |
+| D-033 | 采用包级 CHANGELOG | 每包一份 `packages/<pkg>/CHANGELOG.md`；只在 `[Unreleased]` 下追加；不加脚本、hook 或 CI 门禁 | 生效 | 2026-10-29 |
+| D-066 | 工具文件按“工具 + 支撑”分层 | 八个工具与注册表放 `tools/`，`path-utils`、`truncate`、`queue`、`edit-diff`、`shell` 等放 `tools/support/`，工具定义包装放 `tools/definition.ts`，图片管线放 `utils/images/`；与原项目的扁平结构不同 | 生效 | 2026-11-24 |
+| D-076 | 资源加载分 resolver 与 loader 两层 | `ResourceResolver` 接收 `ResourceSettings`（`agentDir`、`projectDir`、`projectTrusted`、extensions/skills/prompts 的 agent/project 条目），产出 `ResolvedResource { path, enabled, metadata }`；`ResourceLoader` 只按路径装载。原项目对应 `package-manager.resolve()` 与 `DefaultResourceLoader`；`SettingsManager` 在课程 16 填充快照。课程 16 接入前 `projectTrusted` 默认 `true` | 生效 | 2026-11-26 |
+| D-077 | resolver 只管 extensions、skills、prompts | resolver 负责默认目录（`~/.pipi/agent/*`、`.pipi/*`、`~/.agents/skills`、项目目录到 git 根的祖先 `.agents/skills`）、settings 条目、目录展开、ignore、启用/禁用模式与 project > agent > package 优先级；项目规则与 `SYSTEM.md` / `APPEND_SYSTEM.md` 仍由 loader 查找。原项目同样把这三类交给 package manager | 生效 | 2026-11-26 |
+| D-080 | 项目规则独立成文件 | `resources/context-files.ts` 单独存放 `loadProjectContextFiles` 与 worktree 遮盖逻辑；原项目写在 `resource-loader.ts` 内。用户确认独立便于阅读 | 生效 | 2026-11-26 |
+
+### 3.2 命名与路径
+
+| ID | 决策（简述） | 详细内容 | 状态 | 日期 |
+| --- | --- | --- | --- | --- |
+| D-002 | 包名与目录一致 | 包名 `@pipi/{llm,agent,tui,harness,eval}`；目录与包名同名 | 生效 | 2026-10-29 |
+| D-003 | coding-agent 重命名为 harness | 原项目 `pi-coding-agent` 在新项目对应 `@pipi/harness` / `packages/harness`；原项目路径不改 | 生效 | 2026-10-29 |
+| D-052 | 队列模式取值改为 `single` | `QueueMode` 使用 `"all"` / `"single"`；语义仍是“一次取一条”，仅改名，与原项目的 `one-at-a-time` 不同 | 生效 | 2026-11-23 |
+| D-058 | bash 注入 `PIPI_*` 环境变量 | `PIPI_SESSION_ID`、`PIPI_SESSION_FILE`、`PIPI_PROVIDER`、`PIPI_MODEL`、`PIPI_REASONING_LEVEL` 来自工具上下文，默认开启；变量命名遵循 D-081 | 生效 | 2026-11-24 |
+| D-059 | 截断函数改名为 `truncateKeepHead` / `truncateKeepTail` | 原名 `truncateHead` / `truncateTail` 容易被读成“截掉头部 / 截掉尾部”，与“保留头部 / 保留尾部”的语义相反；仅改名，行为不变 | 生效 | 2026-11-24 |
+| D-073 | 配置目录按原项目结构 | agent 级资源在 `~/.pipi/agent`（skills、prompts、sessions、AGENTS.md），项目级在 `<projectDir>/.pipi`；原项目对应 `~/.pi/agent` 与 `.pi/` | 生效 | 2026-11-26 |
+| D-075 | 全项目参数统一为 `projectDir` / `agentDir` | 上下文、技能、模板、资源加载器、工具、会话、settings 与系统提示的选项字段统一用 `projectDir`，与 `agentDir` 对齐；只有 `process.cwd()` 与 Node 子进程的 `cwd` 选项保留原名。会话头字段同步改为 `projectDir`，旧会话不兼容，见 D-071 | 生效 | 2026-11-26 |
+| D-078 | 保留 `extendResources` 命名 | 两个加载入口：`reload()` 全量、`extendResources()` 增量；不采用 `extendResourceLoad`。与原项目同名 | 生效 | 2026-11-26 |
+| D-081 | 项目自身品牌统一为 `pipi` | 这是 pi→pipi 命名的唯一决策：扩展清单只读 `package.json` 的 `pipi.extensions`；技能发现模式 `"pipi"`；环境变量使用 `PIPI_*`；代码注释与文档示例路径用 `~/.pipi/agent`。课程与 `SOURCE_COVERAGE` 中描述原项目 `my-pi` 的内容仍写 `pi`。全局级命名见 D-086 | 生效 | 2026-11-26 |
+| D-086 | 全局级统一命名为 `agent` | 这是 user→agent 命名的唯一决策：代码与文档一律用 `agent` 表示全局级、`project` 表示项目级；settings 作用域、getter 与字段命名同步（如 `getAgentSettings`、`agentSettings`），`SourceScope` / `ResourceEntries` 与服务标记同步。描述原项目时仍可保留 `global` / `user` | 生效 | 2026-11-27 |
+| D-091 | 会话装配文件不使用 `sdk.ts` 命名 | 课程 17 的会话工厂命名为 `factory.ts`，职责是装配 AgentSession；公共导出仍由 `index.ts` 负责。原项目 `core/sdk.ts` 同时承担工厂与再导出，命名容易误导 | 生效 | 2026-11-30 |
+
+### 3.3 课程组织与范围
+
+| ID | 决策（简述） | 详细内容 | 状态 | 日期 |
+| --- | --- | --- | --- | --- |
+| D-004 | 课程拆分为 00–24 | 25 门课程，按构建顺序组织；课程编号与文件名前缀一致（原为 00–25，课程 13 取消后前移，见 D-068） | 生效 | 2026-10-29 |
+| D-005 | 课程 00 不产出代码 | 只确定仓库级约定；配置与代码在课程 01 落地 | 生效 | 2026-10-29 |
 | D-013 | 图像生成后置，课程 08 跳过 | 用户决定跳过课程 08，图像生成不实现；后续是否复现待定 | 生效 | 2026-11-18 |
 | D-014 | 剪贴板图片与终端图像后置 | 剪贴板图片、终端图片渲染后置到课程 23 | 待课程 23 时生效 | 2026-10-29 |
-| D-015 | evals/SWE-bench 仅了解 | 只做 smoke 与 faux 集成测试，不复现 SWE-bench | 待课程 24 时生效 | 2026-10-29 |
-| D-016 | Bun 运行时适配仅了解 | 不影响 Node 运行与主要功能 | 待课程 24 时生效 | 2026-10-29 |
 | D-017 | 会话导出 vendor 最小实现 | 使用最小实现或轻量依赖，不复现完整 vendor | 待课程 23 时生效 | 2026-10-29 |
 | D-018 | Provider 范围限定三类 | 只构建 OpenAI、Anthropic、DeepSeek 系列，加 faux 测试 provider | 生效 | 2026-10-31 |
 | D-019 | 认证只支持 API key，OAuth 不实现 | 用户决定本项目不实现 OAuth：不保留 OAuth 类型、登录、刷新；课程 07 已按 API key 验收 | 生效 | 2026-11-20 |
@@ -52,82 +83,73 @@
 | D-022 | 模型目录只保留最小条目 | 不复现全量 provider 数据与生成脚本；每个 provider 先保留 1–2 个模型 | 生效 | 2026-10-29 |
 | D-023 | compat 只做最小子集 | 先实现 OpenAI Completions 需要的兼容字段；05/06 按需增补 | 生效 | 2026-10-31 |
 | D-024 | 课程 02 只做类型与测试 | 工具参数校验归 11，跨 provider 归一化归 06，事件归 03 | 生效 | 2026-10-31 |
-| D-025 | 事件类型放在 types.ts | 事件依赖消息类型，同文件避免循环导入 | 生效 | 2026-11-03 |
-| D-026 | 引入 partial-json 0.1.7 | 流式 JSON 前缀补全使用该依赖，不自行实现 | 生效 | 2026-11-03 |
 | D-027 | lazyApi 后置到课程 05 | 课程 03 只实现 `lazyStream`；04 没有真实适配器，05 实现适配器后再加 `lazyApi` | 生效 | 2026-11-06 |
-| D-028 | 不提供事件序列校验器 | 与原项目一致；适配器正确性由测试断言 | 生效 | 2026-11-03 |
-| D-029 | 中止测试手工 push aborted | 真实 AbortSignal 接线放到课程 05 | 生效 | 2026-11-03 |
-| D-030 | 解析回退改为三步 | 直接解析 → 修复后解析 → partial-json；测试固定新顺序 | 生效 | 2026-11-03 |
-| D-031 | 思考事件保留 | 协议包含 `thinking_*` | 生效 | 2026-11-03 |
-| D-032 | lazyStream 原样实现 | 初始化失败也进入流协议 | 生效 | 2026-11-03 |
-| D-033 | 采用包级 CHANGELOG | 每包一份 `packages/<pkg>/CHANGELOG.md`；只在 `[Unreleased]` 下追加；不加脚本、hook 或 CI 门禁 | 生效 | 2026-10-29 |
 | D-034 | 04 只做注册表与目录 | 04 实现 Provider/Models、`createProvider`、`ModelsStore`、模型目录与 faux；不绑定真实适配器 | 生效 | 2026-11-06 |
 | D-035 | 真实 provider 工厂后置到 05/06 | 04 不创建真实 provider 工厂；05/06 实现适配器后再绑定 `api` | 生效 | 2026-11-06 |
-| D-036 | 动态刷新远端实现后置到课程 18 | 04 实现接口与内存 store；远端拉取在课程 18 接入 | 待课程 18 时生效 | 2026-11-06 |
-| D-037 | `createProvider` 原样实现 | 支持单一 API、API 映射、静态模型 + 动态覆盖 | 生效 | 2026-11-06 |
-| D-038 | 05 使用原生 `fetch` + SSE | 不引入 `openai` SDK；自己实现 HTTP 请求、SSE 分帧与错误体解析 | 生效 | 2026-11-08 |
 | D-039 | 05 的 provider 范围 | 实现 OpenAI 与 DeepSeek 两个工厂，共用 `openai-completions` adapter；`lazyApi` 包装 | 生效 | 2026-11-08 |
 | D-040 | 工具只做 function + strict | 语法约束工具（`custom` + grammar）后置 | 生效 | 2026-11-08 |
 | D-041 | 思考字段只做两种 | 支持 `reasoning_content` 与 `reasoning`；`reasoning_details` 结构化回放后置 | 生效 | 2026-11-08 |
 | D-042 | 重试只做核心策略 | 429、5xx、网络错误重试；遵守 `Retry-After` 与 `maxRetryDelayMs` | 生效 | 2026-11-08 |
-| D-043 | maxTokens 收窄按原项目 | 实现 `estimateContextTokens` 与 `clampMaxTokensToContext`；思考预算按 `adjustMaxTokensForThinking` | 生效 | 2026-11-08 |
-| D-044 | 请求钩子按原项目实现 | `onPayload` 发送前可替换请求体；`onResponse` 在消费 body 前调用 | 生效 | 2026-11-08 |
-| D-045 | 07 的 credential 持久化用文件存储 | `FileCredentialStore` 读写 `auth.json`；权限 `0600`、目录 `0700`、临时文件加 `rename` 原子替换、进程内串行写入；跨进程文件锁后置 | 生效 | 2026-11-13 |
-| D-046 | 登录与登出放在 Models 层 | `ApiKeyAuth` 增加可选 `login`；`Models.login(providerId, interaction)` 负责调用并写入 store，`logout` 删除记录；登录交互只做 secret 文本输入 | 生效 | 2026-11-13 |
-| D-047 | `streamFn` 必传，不设全局默认 | 课程 09 定义 `StreamFn` 类型，由调用方显式传入；不复现原项目 `stream-fn.ts` 的 `setDefaultStreamFn` / `getDefaultStreamFn` 全局槽位 | 生效 | 2026-11-18 |
 | D-048 | 课程 09 完整复现循环与事件 | 实现两层循环、四组事件、串行/并行工具批次与全部钩子；`AgentMessage` 支持声明合并扩展自定义角色；参数校验归课程 11，状态机归课程 10 | 生效 | 2026-11-18 |
 | D-049 | 不实现 `streamProxy` | 课程 10 不做服务端代理 `StreamFn`；`agent/src/proxy.ts` 标为舍弃 | 生效 | 2026-11-22 |
 | D-050 | 课程 10 按原项目实现 | `AgentState` 暴露全部运行态字段；监听者按注册顺序串行 await，异常冒泡；`steeringMode`、`followUpMode` 默认 `single` | 生效 | 2026-11-22 |
-| D-051 | `continue` 不预取 steering | `continue` 只判断 steering 是否存在，交由循环入口轮询注入；followUp 仍先 drain 作为 prompt。删除 `skipInitialSteeringPoll` | 生效 | 2026-11-22 |
-| D-052 | 队列模式取值改为 `single` | `QueueMode` 使用 `"all"` / `"single"`；语义仍是“一次取一条”，仅改名，与原项目的 `one-at-a-time` 不同 | 生效 | 2026-11-23 |
 | D-053 | 工具参数校验只走 TypeBox | 课程 11 只实现 TypeBox 路径：`structuredClone` → 删除可选 null → `Value.Convert` → `Compile().Check`；不实现普通 JSON Schema 的手写 coercion。上游 2026-11-01（`6536f80`）改为独立包 `@earendil-works/pi-schema`（draft 2020-12/7、无 eval、内建 coercion，约 12.4 万字节），本项目不引入；待接入 MCP 或第三方扩展提供的工具时重新评估 | 生效 | 2026-11-23 |
 | D-054 | 课程 12 实现全部八个工具 | 含 `powershell`（复用 bash 实现，仅换 shell 配置与提示）；渲染器后置到 TUI 课程 | 生效 | 2026-11-24 |
 | D-055 | `read` 图片分支按原项目 | MIME 识别、EXIF 方向、等比缩放，超出限制时压缩；引入 `@silvia-odwyer/photon-node` 0.3.4 | 生效 | 2026-11-24 |
 | D-056 | 搜索与编辑跟随原项目 | rg / fd 系统 PATH 优先，缺失时从 GitHub Releases 下载；`edit` 含模糊匹配、diff 与 unified patch | 生效 | 2026-11-24 |
 | D-057 | 截断、输出累积与写入队列纳入课程 12 | 工具执行直接依赖这些能力；原计划单独成课的工具治理内容随之并入课程 12 | 生效 | 2026-11-24 |
-| D-058 | bash 注入 `PIPI_*` 环境变量 | `PIPI_SESSION_ID`、`PIPI_SESSION_FILE`、`PIPI_PROVIDER`、`PIPI_MODEL`、`PIPI_REASONING_LEVEL` 来自工具上下文，默认开启；变量命名遵循 D-081 | 生效 | 2026-11-24 |
-| D-059 | 截断函数改名为 `truncateKeepHead` / `truncateKeepTail` | 原名 `truncateHead` / `truncateTail` 容易被读成“截掉头部 / 截掉尾部”，与“保留头部 / 保留尾部”的语义相反；仅改名，行为不变 | 生效 | 2026-11-24 |
-| D-060 | 修正尾部截断的 `truncatedBy` 误标 | 删除循环后的 `truncatedBy = "lines"` 兜底行；原项目在 `maxLines = 1` 且单行超字节时会错误报 `"lines"` | 生效 | 2026-11-24 |
 | D-061 | 课程 12 按“一个工具一次完整交付” | 每个任务交付一个工具的全部内容：路径/基础设施、实现、测试、导出、changelog；基础能力随首个使用它的工具一起实现 | 生效 | 2026-11-24 |
-| D-062 | 图片缩放同步执行 | 不实现 `image-resize-worker.ts` 的 worker 线程；缩放直接在进程内调用 photon，行为一致但会短暂占用事件循环 | 生效 | 2026-11-24 |
-| D-063 | 工具提示文案内联，不单独导出常量 | `promptSnippet` / `promptGuidelines` 直接写在工具定义里，后续工具一致；与上游的 `xxxToolSystemPromptContribution` 常量不同，代价是一致性测试要重复字面量 | 生效 | 2026-11-24 |
-| D-064 | `edit` 的模糊匹配只处理行尾空白 | 精确匹配失败时按“逐行去行尾空白”比较；原项目还处理缩进差异、智能引号与短横线归一化，暂不复现 | 生效 | 2026-11-24 |
-| D-065 | 命令执行直接用 `node:child_process` | 不引入 `cross-spawn`；Windows 的 `.cmd` 解析差异后续按需处理 | 生效 | 2026-11-24 |
-| D-066 | 工具文件按“工具 + 支撑”分层 | 八个工具与注册表放 `tools/`，`path-utils`、`truncate`、`queue`、`edit-diff`、`shell` 等放 `tools/support/`，工具定义包装放 `tools/definition.ts`，图片管线放 `utils/images/`；与原项目的扁平结构不同 | 生效 | 2026-11-24 |
-| D-067 | 二进制下载器简化 | `rg` / `fd` 先查安装目录与系统 PATH，缺失时从 GitHub Releases 下载；不校验 checksum，不内置解压实现（调用 `tar` / `unzip`） | 生效 | 2026-11-24 |
 | D-068 | 取消课程 13（工具治理与安全） | 原计划覆盖的截断、输出累积、diff、写入队列、路径解析已并入课程 12（D-057）；剩余文件按归属前移：`render-utils.ts` → 课程 23，`bash-executor.ts` → 课程 19，`exec.ts` → 课程 20；后续课程编号整体前移一位，课程总数为 00–24 | 生效 | 2026-11-25 |
 | D-069 | 课程 13 实现扩展条目 | `custom`、`custom_message`、`session_info` 与核心条目一起实现；读取时未知类型忽略 | 生效 | 2026-11-25 |
 | D-070 | 分支摘要后置到课程 15 | 课程 13 不实现 `branch_summary` 条目与 `branchWithSummary`，摘要生成随压缩一起做 | 生效 | 2026-11-25 |
-| D-071 | 不保留会话版本与迁移 | 删除 `CURRENT_SESSION_VERSION`、`SessionHeader.version` 与迁移函数，只读写当前格式；格式变更后旧会话文件不再兼容。原项目保留 v1→v3 迁移以兼容早期版本 | 生效 | 2026-11-25 |
-| D-073 | 配置目录按原项目结构 | agent 级资源在 `~/.pipi/agent`（skills、prompts、sessions、AGENTS.md），项目级在 `<projectDir>/.pipi`；原项目对应 `~/.pi/agent` 与 `.pi/` | 生效 | 2026-11-26 |
-| D-075 | 全项目参数统一为 `projectDir` / `agentDir` | 上下文、技能、模板、资源加载器、工具、会话、settings 与系统提示的选项字段统一用 `projectDir`，与 `agentDir` 对齐；只有 `process.cwd()` 与 Node 子进程的 `cwd` 选项保留原名。会话头字段同步改为 `projectDir`，旧会话不兼容，见 D-071 | 生效 | 2026-11-26 |
-| D-076 | 资源加载分 resolver 与 loader 两层 | `ResourceResolver` 接收 `ResourceSettings`（`agentDir`、`projectDir`、`projectTrusted`、extensions/skills/prompts 的 agent/project 条目），产出 `ResolvedResource { path, enabled, metadata }`；`ResourceLoader` 只按路径装载。原项目对应 `package-manager.resolve()` 与 `DefaultResourceLoader`；`SettingsManager` 在课程 16 填充快照。课程 16 接入前 `projectTrusted` 默认 `true` | 生效 | 2026-11-26 |
-| D-077 | resolver 只管 extensions、skills、prompts | resolver 负责默认目录（`~/.pipi/agent/*`、`.pipi/*`、`~/.agents/skills`、项目目录到 git 根的祖先 `.agents/skills`）、settings 条目、目录展开、ignore、启用/禁用模式与 project > agent > package 优先级；项目规则与 `SYSTEM.md` / `APPEND_SYSTEM.md` 仍由 loader 查找。原项目同样把这三类交给 package manager | 生效 | 2026-11-26 |
-| D-078 | 保留 `extendResources` 命名 | 两个加载入口：`reload()` 全量、`extendResources()` 增量；不采用 `extendResourceLoad`。与原项目同名 | 生效 | 2026-11-26 |
 | D-079 | 课程 14 不实现 pi 文档路径段 | 系统提示默认文案省略 README/docs/examples 路径；待课程 24 建立随包文档后按原项目补回。原项目在提示中列出包内 `README.md`、`docs/`、`examples/` | 待课程 24 时生效 | 2026-11-26 |
-| D-080 | 项目规则独立成文件 | `resources/context-files.ts` 单独存放 `loadProjectContextFiles` 与 worktree 遮盖逻辑；原项目写在 `resource-loader.ts` 内。用户确认独立便于阅读 | 生效 | 2026-11-26 |
-| D-081 | 项目自身品牌统一为 `pipi` | 这是 pi→pipi 命名的唯一决策：扩展清单只读 `package.json` 的 `pipi.extensions`；技能发现模式 `"pipi"`；环境变量使用 `PIPI_*`；代码注释与文档示例路径用 `~/.pipi/agent`。课程与 `SOURCE_COVERAGE` 中描述原项目 `my-pi` 的内容仍写 `pi`。全局级命名见 D-086 | 生效 | 2026-11-26 |
-| D-082 | 摘要调用沿用同一 `StreamFn` | `compact` 与普通对话使用同一个 stream 函数，只替换 context 与请求选项；调用方可选传入 `completeSimple` 回调作为兜底。原项目缺省走 ai 包的全局 `completeSimple`，本项目没有全局 provider registry，因此兜底由调用方注入 | 生效 | 2026-11-26 |
-| D-083 | 摘要重试放在 `@pipi/llm` | 新增 `RetryPolicy`、`RetryCallbacks` 与 `retryAssistantCall`，只重试可恢复的 assistant 错误，`aborted` 与 `length` 直接返回；摘要调用统一经过它 | 生效 | 2026-11-26 |
-| D-084 | `appendCompaction` 补齐参数 | 直接支持 `details`、`fromHook`、`usage`，与原项目一致，避免课程 17 再改接口 | 生效 | 2026-11-26 |
 | D-085 | 分支摘要导航后置 | 课程 15 只实现分支收集、摘要生成与 `branchWithSummary` 存储；切换分支的界面与 `AgentSession` 编排在课程 17/23 | 生效 | 2026-11-26 |
-| D-086 | 全局级统一命名为 `agent` | 这是 user→agent 命名的唯一决策：代码与文档一律用 `agent` 表示全局级、`project` 表示项目级；settings 作用域、getter 与字段命名同步（如 `getAgentSettings`、`agentSettings`），`SourceScope` / `ResourceEntries` 与服务标记同步。描述原项目时仍可保留 `global` / `user` | 生效 | 2026-11-27 |
 | D-087 | 课程 16 使用完整 `Settings` 接口 | 覆盖原项目 settings 的模型、资源、压缩、重试、界面等字段；当前课程只实现已有消费者的 getter/setter，其余字段留类型与读写支持 | 生效 | 2026-11-27 |
-| D-088 | settings 与 trust 使用 `proper-lockfile@4.1.2` | 与原项目一致，跨进程锁保护 `settings.json` 与 `trust.json`；新增精确版本依赖与 `@types/proper-lockfile@4.1.4` | 生效 | 2026-11-27 |
 | D-089 | 课程 16 实现完整 CLI `Args` 解析 | 先锁定完整参数契约与诊断；尚未有消费者的模式类参数只解析不执行，留给课程 19/23 | 生效 | 2026-11-27 |
 | D-090 | 课程 16 实现 `resolveStartup` | 编排 bootstrap → 参数 → startup settings → 信任 → runtime settings，返回设置、信任与 `ResourceSettings` 快照；不创建 AgentSession | 生效 | 2026-11-27 |
-| D-091 | 会话装配文件不使用 `sdk.ts` 命名 | 课程 17 的会话工厂命名为 `factory.ts`，职责是装配 AgentSession；公共导出仍由 `index.ts` 负责。原项目 `core/sdk.ts` 同时承担工厂与再导出，命名容易误导 | 生效 | 2026-11-30 |
 | D-092 | 课程 17 用接口隔离 ModelRuntime 与扩展 | 定义 `AgentModelRuntime` 与 `AgentExtensionHost` 最小接口；课程 18 提供真实模型运行时，课程 20 提供扩展实现；本课用空实现或注入 | 生效 | 2026-11-30 |
 | D-093 | 压缩与重试纳入课程 17 | `AgentSession` 负责自动/手动压缩、摘要重试与失败事件；不等待课程 19/23 | 生效 | 2026-11-30 |
 | D-094 | 会话切换只提供 rebind 回调 | `AgentSessionRuntime` 负责重建服务与创建新会话；UI 重新绑定由调用方回调完成，TUI 留给课程 23 | 生效 | 2026-11-30 |
 | D-095 | 课程 18 不实现 llama 本地模型 | `extensions/llama/*` 与 `extensions/index.ts` 标记为舍弃；课程 18 只保留 provider 注册接缝 | 生效 | 2026-11-30 |
 | D-096 | 课程 18 补齐缺失支撑文件 | `resolve-config-value`、`utils/abort`、`utils/json`、`utils/management-http`、`utils/pi-user-agent`、`telemetry` 按原项目实现；已实现且行为等价的模块直接复用 | 生效 | 2026-11-30 |
 | D-097 | 课程 18 占位替换为真实运行时 | 真实 `ModelRuntime` 实现 D-092 的 `AgentModelRuntime`；删除 `createUnavailableModelRuntime`；resolver 保留原项目 `chalk` 与 `process.exit` 行为 | 生效 | 2026-11-30 |
-| D-098 | 课程 19 的队列模式协议值 | RPC 直接使用 `all` / `single`，不映射原项目的 `one-at-a-time` | 生效 | 2026-11-30 |
-| D-099 | 课程 19 的 prompt 预检回调 | 给 `AgentSession.prompt` 增加可选 `preflightResult`，照原项目在交给 agent 前通知成功、前置失败通知失败 | 生效 | 2026-11-30 |
 | D-100 | 课程 19 后置的运行模式能力 | 扩展 UI、`bash`/`abort_bash`、`cycle_model`/`cycle_thinking_level`、`export_html`、扩展命令的 `get_commands` 均后置 | 生效 | 2026-11-30 |
 | D-101 | 课程 19 的 CLI 入口范围 | 增加 `runCli`，不添加 `bin`；`interactive` 留给课程 23；本课只接 `--session` 与 `--no-session`；`RpcClient` 默认路径 `dist/main.js` | 生效 | 2026-11-30 |
 | D-102 | 课程 23 对齐上游交互模式 | fullscreen 默认、`regular` 可选；`@file`、选择器、mermaid/语法高亮完整实现；OAuth 选择器按 D-019 舍弃 | 生效 | 2026-11-30 |
+| D-103 | 课程 24 不做原生模块与二进制 | 原生模块、Bun 二进制、`build-binaries` workflow 全部舍弃；只保留 npm 包与纯 JS 降级 | 生效 | 2026-12-01 |
+| D-104 | 课程 24 的范围裁剪 | 模型目录 JSON 产物与 R2 发布、SWE-bench、贡献者门禁 workflow 均不实现；评测只保留 smoke 与文档用例 | 生效 | 2026-12-01 |
+
+### 3.4 实现设计与行为
+
+| ID | 决策（简述） | 详细内容 | 状态 | 日期 |
+| --- | --- | --- | --- | --- |
+| D-026 | 引入 partial-json 0.1.7 | 流式 JSON 前缀补全使用该依赖，不自行实现 | 生效 | 2026-11-03 |
+| D-028 | 不提供事件序列校验器 | 与原项目一致；适配器正确性由测试断言 | 生效 | 2026-11-03 |
+| D-029 | 中止测试手工 push aborted | 真实 AbortSignal 接线放到课程 05 | 生效 | 2026-11-03 |
+| D-030 | 解析回退改为三步 | 直接解析 → 修复后解析 → partial-json；测试固定新顺序 | 生效 | 2026-11-03 |
+| D-031 | 思考事件保留 | 协议包含 `thinking_*` | 生效 | 2026-11-03 |
+| D-032 | lazyStream 原样实现 | 初始化失败也进入流协议 | 生效 | 2026-11-03 |
+| D-037 | `createProvider` 原样实现 | 支持单一 API、API 映射、静态模型 + 动态覆盖 | 生效 | 2026-11-06 |
+| D-038 | 05 使用原生 `fetch` + SSE | 不引入 `openai` SDK；自己实现 HTTP 请求、SSE 分帧与错误体解析 | 生效 | 2026-11-08 |
+| D-043 | maxTokens 收窄按原项目 | 实现 `estimateContextTokens` 与 `clampMaxTokensToContext`；思考预算按 `adjustMaxTokensForThinking` | 生效 | 2026-11-08 |
+| D-044 | 请求钩子按原项目实现 | `onPayload` 发送前可替换请求体；`onResponse` 在消费 body 前调用 | 生效 | 2026-11-08 |
+| D-045 | 07 的 credential 持久化用文件存储 | `FileCredentialStore` 读写 `auth.json`；权限 `0600`、目录 `0700`、临时文件加 `rename` 原子替换、进程内串行写入；跨进程文件锁后置 | 生效 | 2026-11-13 |
+| D-046 | 登录与登出放在 Models 层 | `ApiKeyAuth` 增加可选 `login`；`Models.login(providerId, interaction)` 负责调用并写入 store，`logout` 删除记录；登录交互只做 secret 文本输入 | 生效 | 2026-11-13 |
+| D-047 | `streamFn` 必传，不设全局默认 | 课程 09 定义 `StreamFn` 类型，由调用方显式传入；不复现原项目 `stream-fn.ts` 的 `setDefaultStreamFn` / `getDefaultStreamFn` 全局槽位 | 生效 | 2026-11-18 |
+| D-051 | `continue` 不预取 steering | `continue` 只判断 steering 是否存在，交由循环入口轮询注入；followUp 仍先 drain 作为 prompt。删除 `skipInitialSteeringPoll` | 生效 | 2026-11-22 |
+| D-060 | 修正尾部截断的 `truncatedBy` 误标 | 删除循环后的 `truncatedBy = "lines"` 兜底行；原项目在 `maxLines = 1` 且单行超字节时会错误报 `"lines"` | 生效 | 2026-11-24 |
+| D-062 | 图片缩放同步执行 | 不实现 `image-resize-worker.ts` 的 worker 线程；缩放直接在进程内调用 photon，行为一致但会短暂占用事件循环 | 生效 | 2026-11-24 |
+| D-063 | 工具提示文案内联，不单独导出常量 | `promptSnippet` / `promptGuidelines` 直接写在工具定义里，后续工具一致；与上游的 `xxxToolSystemPromptContribution` 常量不同，代价是一致性测试要重复字面量 | 生效 | 2026-11-24 |
+| D-064 | `edit` 的模糊匹配只处理行尾空白 | 精确匹配失败时按“逐行去行尾空白”比较；原项目还处理缩进差异、智能引号与短横线归一化，暂不复现 | 生效 | 2026-11-24 |
+| D-065 | 命令执行直接用 `node:child_process` | 不引入 `cross-spawn`；Windows 的 `.cmd` 解析差异后续按需处理 | 生效 | 2026-11-24 |
+| D-067 | 二进制下载器简化 | `rg` / `fd` 先查安装目录与系统 PATH，缺失时从 GitHub Releases 下载；不校验 checksum，不内置解压实现（调用 `tar` / `unzip`） | 生效 | 2026-11-24 |
+| D-071 | 不保留会话版本与迁移 | 删除 `CURRENT_SESSION_VERSION`、`SessionHeader.version` 与迁移函数，只读写当前格式；格式变更后旧会话文件不再兼容。原项目保留 v1→v3 迁移以兼容早期版本 | 生效 | 2026-11-25 |
+| D-082 | 摘要调用沿用同一 `StreamFn` | `compact` 与普通对话使用同一个 stream 函数，只替换 context 与请求选项；调用方可选传入 `completeSimple` 回调作为兜底。原项目缺省走 ai 包的全局 `completeSimple`，本项目没有全局 provider registry，因此兜底由调用方注入 | 生效 | 2026-11-26 |
+| D-083 | 摘要重试放在 `@pipi/llm` | 新增 `RetryPolicy`、`RetryCallbacks` 与 `retryAssistantCall`，只重试可恢复的 assistant 错误，`aborted` 与 `length` 直接返回；摘要调用统一经过它 | 生效 | 2026-11-26 |
+| D-084 | `appendCompaction` 补齐参数 | 直接支持 `details`、`fromHook`、`usage`，与原项目一致，避免课程 17 再改接口 | 生效 | 2026-11-26 |
+| D-088 | settings 与 trust 使用 `proper-lockfile@4.1.2` | 与原项目一致，跨进程锁保护 `settings.json` 与 `trust.json`；新增精确版本依赖与 `@types/proper-lockfile@4.1.4` | 生效 | 2026-11-27 |
+| D-098 | 课程 19 的队列模式协议值 | RPC 直接使用 `all` / `single`，不映射原项目的 `one-at-a-time` | 生效 | 2026-11-30 |
+| D-099 | 课程 19 的 prompt 预检回调 | 给 `AgentSession.prompt` 增加可选 `preflightResult`，照原项目在交给 agent 前通知成功、前置失败通知失败 | 生效 | 2026-11-30 |
 
 维护规则：
 
@@ -256,14 +278,25 @@
 | T-22-5 | 22 | Markdown、LaTeX、图片 | `packages/tui/src/components/{markdown,image}.ts`、`latex.ts` | T-22-1 | 标题/列表/代码块、流式、降级测试通过 | 已验收 |
 | T-22-6 | 22 | 列表、设置、滚动与布局节点 | `packages/tui/src/components/{select-list,settings-list,scroll-view}.ts`、`layout-node.ts` | T-22-1 | 选中、过滤、滚动、设置变更测试通过 | 已验收 |
 | T-22-7 | 22 | 导出、测试、changelog、验收 | `packages/tui/src/index.ts`、测试、`CHANGELOG.md` | T-22-1..6 | `npm run check` 与 tui 测试通过 | 已验收 |
-| T-23-1 | 23 | 备用屏与布局前置 | `packages/tui/src/layout.ts`、`tui-alt-screen.ts`、`alt-screen-search.ts`、`components/alt-screen-flash.ts` | T-22-7 | 布局分配、滚动、搜索、闪烁、主屏/备用屏切换测试通过 | 待用户验收 |
-| T-23-2 | 23 | 应用键位、主题、footer 数据源 | `packages/harness/src/core/{keybindings,footer-data-provider}.ts`、`modes/interactive/theme/*` | T-23-1 | 默认键位、覆盖、冲突、主题切换、分支与状态数据测试通过 | 待用户验收 |
-| T-23-3 | 23 | 聊天布局与消息组件 | `packages/harness/src/modes/interactive/chat-viewport.ts`、`components/*` | T-23-2 | 流式文本、工具开始/更新/结束、bash 输出、footer 统计测试通过 | 待用户验收 |
-| T-23-4 | 23 | 编辑器、输入管线与 `@file` | `components/custom-editor.ts`、`input.ts`、`cli/file-processor.ts` | T-23-3 | 提交、命令、bash、`@file`、排队、中断、清空测试通过 | 待用户验收 |
-| T-23-5 | 23 | 选择器完整实现 | `modes/interactive/selectors/*`（OAuth 除外） | T-23-3 | 打开、过滤、选择、取消、会话切换测试通过 | 待用户验收 |
-| T-23-6 | 23 | 扩展 UI 桥接 | `mode.ts` 的 `ExtensionUIContext`、widget/footer/header/editor 替换、快捷键 | T-23-4、T-23-5 | select/confirm/input/editor、widget、shortcut、会话失效测试通过 | 待用户验收 |
-| T-23-7 | 23 | 生命周期与 CLI 接线 | `mode.ts`、`event-renderer.ts`、`main.ts`、`modes/interactive/index.ts` | T-23-6 | 启动、初始消息、会话切换、退出、非 TTY 回退测试通过 | 待用户验收 |
-| T-23-8 | 23 | 导出、测试、changelog、验收 | `packages/harness/src/index.ts`、测试、`CHANGELOG.md` | T-23-1..7 | `npm run check`、tui/harness 测试通过 | 待用户验收 |
+| T-23-1 | 23 | 备用屏与布局前置 | `packages/tui/src/layout.ts`、`tui-alt-screen.ts`、`alt-screen-search.ts`、`components/alt-screen-flash.ts` | T-22-7 | 布局分配、滚动、搜索、闪烁、主屏/备用屏切换测试通过 | 已验收 |
+| T-23-2 | 23 | 应用键位、主题、footer 数据源 | `packages/harness/src/core/{keybindings,footer-data-provider}.ts`、`modes/interactive/theme/*` | T-23-1 | 默认键位、覆盖、冲突、主题切换、分支与状态数据测试通过 | 已验收 |
+| T-23-3 | 23 | 聊天布局与消息组件 | `packages/harness/src/modes/interactive/chat-viewport.ts`、`components/*` | T-23-2 | 流式文本、工具开始/更新/结束、bash 输出、footer 统计测试通过 | 已验收 |
+| T-23-4 | 23 | 编辑器、输入管线与 `@file` | `components/custom-editor.ts`、`input.ts`、`cli/file-processor.ts` | T-23-3 | 提交、命令、bash、`@file`、排队、中断、清空测试通过 | 已验收 |
+| T-23-5 | 23 | 选择器完整实现 | `modes/interactive/selectors/*`（OAuth 除外） | T-23-3 | 打开、过滤、选择、取消、会话切换测试通过 | 已验收 |
+| T-23-6 | 23 | 扩展 UI 桥接 | `mode.ts` 的 `ExtensionUIContext`、widget/footer/header/editor 替换、快捷键 | T-23-4、T-23-5 | select/confirm/input/editor、widget、shortcut、会话失效测试通过 | 已验收 |
+| T-23-7 | 23 | 生命周期与 CLI 接线 | `mode.ts`、`event-renderer.ts`、`main.ts`、`modes/interactive/index.ts` | T-23-6 | 启动、初始消息、会话切换、退出、非 TTY 回退测试通过 | 已验收 |
+| T-23-8 | 23 | 导出、测试、changelog、验收 | `packages/harness/src/index.ts`、测试、`CHANGELOG.md` | T-23-1..7 | `npm run check`、tui/harness 测试通过 | 已验收 |
+| T-24-1 | 24 | CLI 入口、`bin`、`--help`/`--version`/`--list-models` | `packages/harness/src/cli.ts`、`cli/help.ts`、`main.ts`、`package.json` | T-23-8 | 仓库内外可启动，元命令测试通过 | 已验收 |
+| T-24-2 | 24 | print/JSON 的 `@file` 附件 | `packages/harness/src/cli/file-processor.ts`、`main.ts`、`modes/interactive/interactive-mode.ts` | T-24-1 | 文本、图片、空文件、缺失文件、RPC 拒绝测试通过 | 已验收 |
+| T-24-3 | 24 | 根构建、`clean`、`build:offline` | 根 `package.json`、各包 `package.json` | T-24-2 | 干净目录 build、clean、offline build 通过 | 已验收 |
+| T-24-4 | 24 | 资源复制（主题 JSON） | `packages/harness/scripts/copy-assets.mjs`、`package.json` | T-24-3 | 构建产物包含主题 JSON | 已验收 |
+| T-24-5 | 24 | bundle 与 RPC 入口 | `packages/harness/scripts/build-bundle.mjs`、`src/rpc-entry.ts`、`package.json` | T-24-4 | bundle 入口可运行 | 已验收 |
+| T-24-6 | 24 | 发布字段与 shrinkwrap | `packages/{llm,tui,agent,harness}/package.json`、`packages/harness/npm-shrinkwrap.json` | T-24-5 | `npm pack --dry-run` 内容正确 | 已验收 |
+| T-24-7 | 24 | 版本同步、release、local release、publish 与 release workflow | `scripts/`、`package.json`、`.github/workflows/release.yml` | T-24-6 | dry-run、仓库外安装、tarball artifact 通过 | 已验收 |
+| T-24-10 | 24 | 模型数据生成与 `check:model-data` | `packages/llm/src/providers/data/*.json`、`packages/llm/scripts/`、`models.generated.ts`、根脚本 | T-24-3 | 生成、校验、offline build 通过 | 已验收 |
+| T-24-11 | 24 | eval harness、smoke 与文档评测 | `packages/eval/src/pi-harness.ts`、`*.eval.ts`、`scripts/run-evals.mjs`、`vitest.evals.config.ts` | T-24-6 | eval 能启动并写出 `results.json` 与 session 快照 | 已验收 |
+| T-24-12 | 24 | CI 门禁与 npm audit | `.github/workflows/ci.yml`、`npm-audit.yml`、`scripts/check-*.mjs`、shrinkwrap `--check` | T-24-7、T-24-10 | 各检查单独运行通过，CI 串联 build/check/install/test | 已验收 |
+| T-24-13 | 24 | 发布文档、覆盖清单与最终验收 | `docs/RELEASE.md`、`README.md`、`docs/24-build-release-evals.md`、`BUILD_PLAN.md`、`SOURCE_COVERAGE.md` | T-24-1..12 | 文档与实际命令一致；元命令、安装与 eval 限制有记录 | 已验收 |
 
 ## 5. 任务模板
 
@@ -413,6 +446,29 @@
 | 2026-11-30 | 课程 23 B 确认：对齐上游 fullscreen 默认；批准 T-23-1 至 T-23-8 |
 | 2026-11-30 | T-23-1 代码移植完成：layout、TuiAltScreen、搜索、闪烁；包级 tsc 通过，待补测试 |
 | 2026-11-30 | T-23-1 至 T-23-8 实现完成：`npm run check` 退出码 0，harness 322 项、tui 22 项测试通过；进入待用户验收 |
+| 2026-12-01 | 开始课程 24 A：构建、发布与评测 |
+| 2026-12-01 | 课程 24 第 1 项实现：CLI 入口与元命令；进入待用户验收 |
+| 2026-12-01 | 课程 24 第 2、3、4 项实现：bin/元命令完善、print/JSON @file；进入待用户验收 |
+| 2026-12-01 | 课程 24 第 5 项实现：根 build/clean/build:offline 与各包 clean；构建验证通过 |
+| 2026-12-01 | 修正主题实现：改为 JSON 加载与构建复制，删除 theme-data.ts |
+| 2026-12-01 | 课程 24 第 6、7、8 项实现：资源复制、esbuild bundle/RPC 入口、发布字段与 shrinkwrap；构建与 pack dry-run 通过 |
+| 2026-12-01 | 课程 24 第 9–13 项实现：版本同步、release、local release、publish、release workflow；publish dry-run 与仓库外安装通过 |
+| 2026-12-01 | 决策 D-103：课程 24 不做原生模块与二进制 |
+| 2026-12-01 | 决策 D-104：课程 24 不实现模型目录产物、SWE-bench、贡献者门禁；评测只保留 smoke 与文档用例 |
+| 2026-12-01 | 课程 24 第 17 项实现：模型 JSON 数据、生成与校验脚本、离线构建接入；`check:model-data` 与 `build:offline` 通过 |
+| 2026-12-01 | 课程 24 第 19、20 项实现：vitest-evals 适配器、smoke 与文档评测、artifact 目录与 JSON 输出；未配置凭据时验证了加载与错误路径 |
+| 2026-12-01 | 课程 24 第 22、23 项实现：五个检查脚本、shrinkwrap `--check`、CI build/check/install/test、npm audit workflow |
+| 2026-12-01 | 课程 24 第 25、26 项完成：新增 `docs/RELEASE.md`，更新 README 与课程记录；全量检查交由 CI，真实模型对话与 eval 记为凭据限制 |
+| 2026-12-01 | 删除已落地决策 D-010、D-011、D-012、D-015、D-016、D-036；保留未实现的 D-014、D-017、D-079 |
+| 2026-12-01 | 课程 23 验收通过，T-23-1 至 T-23-8 标记已验收 |
+| 2026-12-01 | 课程 24 验收通过，T-24-1 至 T-24-7、T-24-10 至 T-24-13 标记已验收 |
+| 2026-12-01 | 真实 DeepSeek 凭据验证通过：非交互对话、`read`/`bash` 工具调用、`--session` 恢复、交互模式、smoke/docs eval、仓库外安装；修复 bundle 主题资源路径 |
+| 2026-12-01 | 验证发现 `--continue`、`--resume`、`--fork`、`--session-id` 仍为已解析未接线，保持课程 19 的后置范围 |
+| 2026-12-01 | 交互模式接线编辑器快捷键：清空/退出/中止、模型与思考循环、工具与思考切换、外部编辑器、复制粘贴、排队恢复；定向测试与 PTY 验证通过 |
+| 2026-12-01 | 交互模式补齐斜杠命令：settings、scoped-models、import、fork、clone、trust、login、logout，命令参数补全与 skill 命令；移除 /help；按范围保留 share、hotkeys、changelog 不实现 |
+| 2026-12-01 | 修复 /settings 实时生效与默认值、主题切换重绘、fullscreen/regular 即时切换、树过滤与终端进度、图片选项接通；定向测试与 PTY 验证通过 |
+| 2026-12-01 | 修复滚动卡顿：滚动条绘制减少全行切片并加短行/空格填充快速路径；footer 按 session revision 缓存用量与会话名。滚动帧耗时从约 9ms 降到 1ms 以内 |
+| 2026-12-01 | 交互模式增加启动 header（版本、快捷键、加载资源）、终端标题 pipi、fullscreen 向上滚动提示 Jump to latest message |
 
 ## 7. 最终验收目标
 

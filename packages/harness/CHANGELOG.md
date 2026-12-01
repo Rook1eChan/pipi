@@ -10,6 +10,16 @@
 
 ### Added
 
+- 交互模式启动时在 transcript 顶部显示 `pipi` 版本、快捷键提示和已加载资源（Context/Extensions/Skills/Prompts）；`Ctrl+O` 展开完整帮助。
+- 终端标题设置为 `pipi - <cwd>` 或 `pipi - <名称> - <cwd>`，随会话切换和 `/name` 更新。
+- fullscreen 向上滚动时显示 `Jump to latest message` 指示，按 End 回到最新消息。
+- 交互模式新增斜杠命令：`/settings`、`/scoped-models`、`/import`、`/fork`、`/clone`、`/trust`、`/login`、`/logout`；`/session` 改为展示会话信息与统计。
+- 斜杠补全支持 `/model`、`/thinking`、`/login` 的参数补全，并注册启用的 skill 命令（`/skill:<name>`）；prompt template 与 skill 命令可直接执行。
+- 交互模式接线编辑器快捷键：Escape 中止、Ctrl+C 清空/双击退出、Ctrl+D 退出、模型与思考循环、工具展开、思考块切换、外部编辑器、消息复制、文本粘贴、follow-up 排队与恢复。
+- 新增剪贴板文本工具与外部编辑器辅助模块。
+- 新增 esbuild bundle：`dist/bundle/cli.js` 与 `dist/bundle/rpc-entry.js`。
+- 新增 `rpc-entry.ts` 与 bundle/资源复制/ shrinkwrap 脚本。
+- `@pipi/harness` 增加发布字段、`files`、`prepublishOnly` 与 `npm-shrinkwrap.json`；`llm`、`tui`、`agent` 同步补齐发布元数据。
 - 初始化 `@pipi/harness` 包骨架，声明对 `@pipi/llm`、`@pipi/agent`、`@pipi/tui` 的依赖。
 - 新增工具输出截断：`truncateKeepHead`、`truncateKeepTail`、`truncateLine`，行数与字节数双上限，按 UTF-8 边界裁剪。
 - 新增 `OutputAccumulator`：流式累积输出、只保留尾部、超限时把完整内容写入临时文件。
@@ -75,9 +85,16 @@
 - 新增应用键位、footer 数据源、dark/light 主题与主题控制器。
 - 新增 `@file` 文件与图片附件处理。
 - `runCli` 接入交互模式与 `--tui-mode`。
+- 新增 CLI 入口 `src/cli.ts` 与 `bin.pipi`。
+- 新增 `--help`、`--version`、`--list-models` 元命令及格式化工具。
+- print 与 JSON 模式支持 `@file` 文本与图片附件；RPC 明确拒绝 `@file`。
+- 交互模式支持初始消息图片附件。
 
 ### Changed
 
+- `/model` 与 `/thinking` 支持带参数直接设置；无参数时仍打开选择器。
+- `/export` 输出导出后的文件路径，不再只打印结果字符串。
+- 交互主题改为 `dark.json` / `light.json` 加载，构建时复制到 `dist`；删除内嵌调色板 `theme-data.ts`。
 - 内部模块从 `core/` 重组：扩展系统移到 `extensions/`，命令元数据移到 `commands/`，包管理与清单移到 `resources/`，通用执行移到 `utils/exec.ts`，交互键位与 footer 数据源移到 `modes/interactive/`；无行为变化。
 - `AgentSession` 装配文件命名为 `factory.ts`，避免沿用原项目 `sdk.ts` 的误导性命名。
 - 提示与资源加载相关选项的 `cwd` 字段改名为 `projectDir`，与 `agentDir` 对齐。
@@ -91,8 +108,22 @@
 
 ### Fixed
 
+- footer 按 session revision 缓存用量与会话名，滚动时不再每帧遍历全部会话条目。
+- `/settings` 各项实时生效：图片显示与宽度、transport、硬件光标、编辑器 padding、output padding、autocomplete 上限、clear-on-shrink、fullscreen scrollbar 与 copy-on-select。
+- `/settings` 默认值与原项目对齐（editor padding 0、image width 60、terminal progress false、mermaid streaming、double-escape tree），启动时读取硬件光标、scrollbar、copy-on-select、编辑器选项与工具图片选项。
+- 主题切换后失效 TUI 渲染缓存，颜色立即更新。
+- TUI mode 在 fullscreen 与 regular 之间立即切换，复用同一批组件、焦点与主屏渲染状态。
+- 树选择器读取 `tree filter mode`；终端进度开关接到 agent 与压缩事件。
+- `block images` 与 `auto-resize images` 接入 read 工具与 `@file` 附件处理。
+- `/resume`、`/import`、`/fork`、`/clone`、`/reload` 切换会话后从活动分支重建 transcript，历史消息、工具调用与摘要重新显示；`/new` 清空旧 transcript 后提示新会话。
+- `/new` 切换后显示 “New session started”，`/resume` 恢复后显示 “Resumed session”，避免看起来没有切换会话。
+- 状态与错误提示改为写入会话记录区，连续状态合并；不再永久堆在输入框上方。
+- 用户消息前补一个空行，恢复与上文消息的间距；用户与助手消息的 `outputPad` 改为读取设置。
+- 构建时将主题 JSON 复制到 `dist/bundle`，修复发布包 CLI 启动时报 `Theme not found: dark`。
 - `+path` / `-path` 精确匹配现在覆盖 `SKILL.md` 的父目录，与原项目一致。
 - resolver 对缺失的 settings 条目改为静默跳过；只有 loader 的 `additional*` 路径会报 error。
 - 系统提示与项目规则读取失败时恢复 `console.error` warning。
 
 ### Removed
+
+- 移除交互模式的 `/help` 命令；命令列表由 `/` 补全提供。

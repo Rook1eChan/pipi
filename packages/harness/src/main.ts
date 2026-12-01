@@ -3,6 +3,7 @@ import { createAgentSession } from "./agent-session/factory.ts";
 import { type CreateAgentSessionRuntimeOptions, createAgentSessionRuntime } from "./agent-session/runtime.ts";
 import type { Args } from "./cli/args.ts";
 import { processFileArguments } from "./cli/file-processor.ts";
+import { formatHelp, formatModels, formatVersion } from "./cli/help.ts";
 import { resolveCliModel, resolveModelScope } from "./model-runtime/resolver.ts";
 import { ModelRuntime } from "./model-runtime/runtime.ts";
 import { InteractiveMode } from "./modes/interactive/index.ts";
@@ -36,12 +37,24 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<nu
 		console.error(`${diagnostic.type === "error" ? "Error: " : "Warning: "}${diagnostic.message}`);
 	}
 
-	if (args.help || args.version || args.listModels !== undefined) {
-		console.error("Error: --help, --version and --list-models are not implemented yet");
-		return 1;
+	if (args.version) {
+		console.log(formatVersion());
+		return 0;
+	}
+
+	if (args.help) {
+		console.log(formatHelp());
+		return 0;
 	}
 
 	const modelRuntime = await ModelRuntime.create({ agentDir });
+
+	if (args.listModels !== undefined) {
+		console.log(
+			formatModels(modelRuntime.getModels(), typeof args.listModels === "string" ? args.listModels : undefined),
+		);
+		return 0;
+	}
 	let model: Model | undefined;
 	let thinkingLevel: ModelThinkingLevel | undefined;
 
@@ -114,28 +127,31 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<nu
 
 	const appMode = resolveAppMode(args, process.stdin.isTTY ?? false, process.stdout.isTTY ?? false);
 
-	if (appMode !== "interactive" && args.fileArgs.length > 0) {
-		console.error("Error: @file arguments are only supported in interactive mode");
+	if (appMode === "rpc" && args.fileArgs.length > 0) {
+		console.error("Error: @file arguments are not supported in RPC mode");
 		await runtimeHost.dispose();
 		return 1;
 	}
 
-	if (appMode === "interactive") {
-		let initialMessage = args.messages[0];
-		let _initialImages: Awaited<ReturnType<typeof processFileArguments>>["images"] | undefined;
-		if (args.fileArgs.length > 0) {
-			try {
-				const files = await processFileArguments(args.fileArgs);
-				initialMessage = [initialMessage, files.text].filter(Boolean).join("\n\n");
-				_initialImages = files.images.length > 0 ? files.images : undefined;
-			} catch (error) {
-				console.error(error instanceof Error ? error.message : String(error));
-				await runtimeHost.dispose();
-				return 1;
-			}
+	let fileText: string | undefined;
+	let initialImages: Awaited<ReturnType<typeof processFileArguments>>["images"] | undefined;
+	if (appMode !== "rpc" && args.fileArgs.length > 0) {
+		try {
+			const files = await processFileArguments(args.fileArgs);
+			fileText = files.text;
+			initialImages = files.images.length > 0 ? files.images : undefined;
+		} catch (error) {
+			console.error(error instanceof Error ? error.message : String(error));
+			await runtimeHost.dispose();
+			return 1;
 		}
+	}
+
+	if (appMode === "interactive") {
+		const initialMessage = [args.messages[0], fileText].filter(Boolean).join("\n\n") || undefined;
 		const mode = new InteractiveMode(runtimeHost, {
 			initialMessage,
+			initialImages,
 			initialMessages: args.messages.slice(1),
 			tuiMode: args.tuiMode,
 		});
@@ -157,10 +173,12 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<nu
 	try {
 		if (appMode === "rpc") return await runRpcMode(runtimeHost);
 
+		const initialMessage = [args.messages[0], fileText].filter(Boolean).join("\n\n") || undefined;
 		const exitCode = await runPrintMode(runtimeHost, {
 			mode: appMode === "json" ? "json" : "text",
 			messages: args.messages.slice(1),
-			initialMessage: args.messages[0],
+			initialMessage,
+			initialImages,
 		});
 		return exitCode;
 	} catch (error) {

@@ -645,6 +645,11 @@ export class AgentSession {
 		return this._scopedModels;
 	}
 
+	/** 替换 Ctrl+P 循环所用的模型范围；空数组表示使用全部可用模型。 */
+	setScopedModels(models: readonly Model[]): void {
+		this._scopedModels.splice(0, this._scopedModels.length, ...models.map((model) => ({ model })));
+	}
+
 	get steeringMode(): "all" | "single" {
 		return this.agent.steeringMode;
 	}
@@ -760,6 +765,11 @@ export class AgentSession {
 		const baseDefinitions = this._baseToolsOverride
 			? Object.entries(this._baseToolsOverride).map(([name, tool]) => this.convertBaseTool(name, tool))
 			: (createToolDefinitions(this._projectDir, {
+					read: {
+						autoResizeImages: this.settingsManager.getImageAutoResize(),
+						blockImages: this.settingsManager.getBlockImages(),
+						modelSupportsImages: this.agent.state.model?.input?.includes("image") ?? true,
+					},
 					bash: {
 						shellPath: this.settingsManager.getShellPath(),
 						commandPrefix: this.settingsManager.getShellCommandPrefix(),

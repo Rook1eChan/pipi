@@ -41,6 +41,7 @@
 - 新增 `RetryPolicy`、`RetryCallbacks` 与 `retryAssistantCall`，按指数退避重试可恢复的 assistant 错误。
 - 新增上下文溢出识别：`isContextOverflow` 与 `isRecoverableLength`，覆盖错误文本、静默溢出与输出截断三种情况。
 - `Models.getAvailable` 增加可选 `AuthOperationOptions`，允许调用方传入中止信号。
+- 模型目录改由 `src/providers/data/*.json` 生成 `models.generated.ts`；新增 `generate:models`、`check:model-data` 与离线构建入口。
 
 ### Changed
 

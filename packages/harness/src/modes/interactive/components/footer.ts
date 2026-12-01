@@ -69,6 +69,8 @@ export class FooterComponent implements Component {
 	private autoCompactEnabled = true;
 	private session: AgentSession;
 	private footerData: ReadonlyFooterDataProvider;
+	private usageCache?: { revision: number; totals: UsageTotals; latestCacheHitRate: number | undefined };
+	private nameCache?: { revision: number; name: string | undefined };
 
 	constructor(session: AgentSession, footerData: ReadonlyFooterDataProvider) {
 		this.session = session;
@@ -77,6 +79,8 @@ export class FooterComponent implements Component {
 
 	setSession(session: AgentSession): void {
 		this.session = session;
+		this.usageCache = undefined;
+		this.nameCache = undefined;
 	}
 
 	setAutoCompactEnabled(enabled: boolean): void {
@@ -99,24 +103,29 @@ export class FooterComponent implements Component {
 
 	render(width: number): string[] {
 		const state = this.session.state;
+		const revision = this.session.sessionManager.getRevision();
+		let usageCache = this.usageCache;
+		if (!usageCache || usageCache.revision !== revision) {
+			const totals = createUsageTotals();
+			let latestCacheHitRate: number | undefined;
+			for (const entry of this.session.sessionManager.getEntries()) {
+				if (entry.type === "message" && entry.message.role === "assistant") {
+					addUsage(totals, entry.message.usage);
 
-		const usageTotals = createUsageTotals();
-		let latestCacheHitRate: number | undefined;
-
-		for (const entry of this.session.sessionManager.getEntries()) {
-			if (entry.type === "message" && entry.message.role === "assistant") {
-				addUsage(usageTotals, entry.message.usage);
-
-				const latestPromptTokens =
-					entry.message.usage.input + entry.message.usage.cacheRead + entry.message.usage.cacheWrite;
-				latestCacheHitRate =
-					latestPromptTokens > 0 ? (entry.message.usage.cacheRead / latestPromptTokens) * 100 : undefined;
-			} else if (entry.type === "message" && entry.message.role === "toolResult" && entry.message.usage) {
-				addUsage(usageTotals, entry.message.usage);
-			} else if ((entry.type === "branch_summary" || entry.type === "compaction") && entry.usage) {
-				addUsage(usageTotals, entry.usage);
+					const latestPromptTokens =
+						entry.message.usage.input + entry.message.usage.cacheRead + entry.message.usage.cacheWrite;
+					latestCacheHitRate =
+						latestPromptTokens > 0 ? (entry.message.usage.cacheRead / latestPromptTokens) * 100 : undefined;
+				} else if (entry.type === "message" && entry.message.role === "toolResult" && entry.message.usage) {
+					addUsage(totals, entry.message.usage);
+				} else if ((entry.type === "branch_summary" || entry.type === "compaction") && entry.usage) {
+					addUsage(totals, entry.usage);
+				}
 			}
+			usageCache = this.usageCache = { revision, totals, latestCacheHitRate };
 		}
+		const usageTotals = usageCache.totals;
+		const latestCacheHitRate = usageCache.latestCacheHitRate;
 
 		const contextUsage = this.session.getContextUsage();
 		const contextWindow = contextUsage?.contextWindow ?? state.model?.contextWindow ?? 0;
@@ -130,7 +139,11 @@ export class FooterComponent implements Component {
 			pwd = `${pwd} (${branch})`;
 		}
 
-		const sessionName = this.session.sessionManager.getSessionName();
+		let nameCache = this.nameCache;
+		if (!nameCache || nameCache.revision !== revision) {
+			nameCache = this.nameCache = { revision, name: this.session.sessionManager.getSessionName() };
+		}
+		const sessionName = nameCache.name;
 		if (sessionName) {
 			pwd = `${pwd} • ${sessionName}`;
 		}

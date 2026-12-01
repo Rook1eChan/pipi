@@ -1,0 +1,191 @@
+# 构建与发布
+
+本文件说明 pipi 的本地构建、发布前检查、npm 发布与评测方式。课程讲解见 `24-build-release-evals.md`，决策见 `BUILD_PLAN.md` 决策表。
+
+## 1. 环境要求
+
+- Node.js `>= 22.19.0`（仓库根 `engines`）。
+- npm workspaces，根目录执行 `npm ci --ignore-scripts` 安装依赖。
+- 无需全局安装 TypeScript、esbuild 或 Biome，均来自 devDependencies。
+
+## 2. 构建
+
+```bash
+npm ci --ignore-scripts
+npm run build
+```
+
+`npm run build` 按依赖顺序构建 `tui → llm → agent → harness`：
+
+- `tui`、`agent`：`tsc -p tsconfig.build.json`。
+- `llm`：先生成模型目录（`generate:models`），再执行离线构建。
+- `harness`：`tsc` 生成 `dist`，复制主题 JSON 等资源，再用 esbuild 生成 `dist/bundle/cli.js` 与 `dist/bundle/rpc-entry.js`。
+
+模型的唯一数据源是 `packages/llm/src/providers/data/*.json`，生成的 `packages/llm/src/models.generated.ts` 不要手工修改。
+
+常用变体：
+
+| 命令 | 作用 |
+| --- | --- |
+| `npm run generate:models` | 从 JSON 数据重新生成 `models.generated.ts` |
+| `npm run check:model-data` | 校验 JSON 字段，并确认生成文件与数据一致 |
+| `npm run build:offline` | 不重新生成模型数据，直接构建全部包 |
+| `npm run clean` | 清除各包 `dist` |
+| `npm run shrinkwrap:harness` | 重新生成 `packages/harness/npm-shrinkwrap.json` |
+
+## 3. 检查与测试
+
+日常只检查本次改动涉及的包：
+
+```bash
+npx biome check packages/<pkg>/src packages/<pkg>/test
+npx tsc -p packages/<pkg>/tsconfig.check.json --noEmit
+npx vitest --run --config packages/<pkg>/vitest.config.ts packages/<pkg>/test/<目标目录>
+```
+
+全量检查由 GitHub Actions 承担。本地只在没有 CI、准备发布或排查跨包问题时执行：
+
+```bash
+npm run check
+npm test
+```
+
+`npm run check` 依次执行：
+
+1. `biome check --error-on-warnings .`
+2. `check:pinned-deps`：外部直接依赖必须是精确版本
+3. `check:runtime-deps`：公开包源码的外部导入必须在 `dependencies` 中声明
+4. `check:ts-imports`：TypeScript 源码使用 `.ts` 相对导入
+5. `check:entry-graphs`：`exports` 指向的入口存在，且不超出入口预算
+6. `check:shrinkwrap`：`npm-shrinkwrap.json` 与依赖一致
+7. `tsc --noEmit`：全仓类型检查
+
+安装形态验证：
+
+```bash
+npm run check:package-install
+```
+
+该命令打包公开包，在仓库外的临时目录安装，并以用户视角运行 SDK 与 CLI smoke。
+
+## 4. 本地发布流程
+
+### 4.1 版本同步
+
+所有公开包共享同一版本：
+
+```bash
+npm run version:patch
+npm run version:minor
+npm run version:major
+```
+
+`scripts/sync-versions.js` 会校验版本一致，同步内部依赖版本与 lockfile。
+
+### 4.2 release 脚本
+
+```bash
+node scripts/release.mjs patch
+node scripts/release.mjs minor --push
+```
+
+步骤：
+
+1. 检查工作区干净。
+2. 确认公开包已在 npm 注册；未注册时默认失败，可用 `--allow-unregistered` 跳过。
+3. 升级版本并同步内部依赖。
+4. 把各包 `CHANGELOG.md` 的 `[Unreleased]` 改为本次版本。
+5. 重新生成模型数据和 shrinkwrap。
+6. 执行 check、离线构建、测试与仓库外安装验证。
+7. 本地 commit 并打 tag。
+8. 为下一轮补 `[Unreleased]`。
+
+默认只做本地 commit 和 tag，加 `--push` 才推送 `main` 与 tag。
+
+### 4.3 本地安装验证
+
+```bash
+npm run release:local
+```
+
+该命令打包所有公开包，安装到仓库外的隔离目录，再运行 CLI smoke。常用参数：
+
+- `--out <dir>`：指定输出目录。
+- `--force`：先删除已有输出目录。
+- `--skip-check`：跳过 `npm run check`。
+- `--skip-test`：跳过 `npm test`。
+- `--skip-install`：只生成 tarball。
+
+### 4.4 npm 发布
+
+```bash
+npm run publish:dry
+npm run publish
+```
+
+`scripts/publish.mjs` 会校验版本一致、检查打包内容、跳过已发布版本，并使用 OIDC trusted publishing 与 provenance。不需要长期 npm token。
+
+## 5. GitHub 发布 workflow
+
+`.github/workflows/release.yml` 由 `v*` tag 或手动触发，包含三个 job：
+
+- `verify`：构建、检查、测试、`publish.mjs --dry-run`，并上传 tarball artifact。
+- `publish`：OIDC 发布 npm；手动触发且 `dry_run=true` 时跳过。
+- `release`：发布成功后创建 GitHub Release。
+
+当前限制：
+
+- 不构建 Bun 二进制，也不上传平台产物。
+- 真实 npm 发布依赖仓库公开、包已注册且 workflow 具备 OIDC 权限；在完成这些之前，手动触发应保持 `dry_run=true`。
+
+其他 workflow：
+
+- `.github/workflows/ci.yml`：push 与 pull request 上执行 build、check、安装验证与测试。
+- `.github/workflows/npm-audit.yml`：每天定时执行生产依赖漏洞审计与 registry 签名校验，也可手动触发。
+
+## 6. 评测
+
+评测使用 `vitest-evals`，通过 `createPiCodingAgentHarness` 驱动真实 `AgentSession`。
+
+```bash
+PIPI_PROVIDER=deepseek PIPI_MODEL=deepseek-v4-flash npm run eval
+```
+
+也可以显式传参：
+
+```bash
+npm run eval -- --provider deepseek --model deepseek-v4-flash
+```
+
+默认模型选择依赖 `PIPI_PROVIDER` 与 `PIPI_MODEL` 同时设置；对应的 API key 通过 provider 的常规认证方式提供。
+
+每次运行创建新的 artifact 目录：
+
+```text
+packages/eval/.eval/<时间戳>_<uuid>/
+├── results.json
+└── sessions/<runId>.jsonl
+```
+
+`results.json` 是 Vitest JSON 报告，`sessions/` 保存成功运行的会话 JSONL。可通过 `PIPI_EVAL_ARTIFACT_DIR` 指定固定目录。
+
+当前评测集：
+
+- `smoke.eval.ts`：无工具的基础对话。
+- `docs.eval.ts`：读取发布文档并回答一个事实问题。
+
+已知限制：
+
+- 没有配置 provider、模型或 API key 时，评测会直接失败，不产生模型调用。
+- 评测不在 CI 中运行，需要手动执行。
+- 不包含 SWE-bench、扩展评测或多 harness 对比。
+- `--continue`、`--resume`、`--fork`、`--session-id` 已解析但尚未接线；恢复会话使用 `--session <path>`。
+
+## 7. 当前不包含的能力
+
+- 原生模块（剪贴板、平台辅助）与纯 JS 之外的降级实现。
+- Bun 单文件二进制与 `build-binaries` workflow。
+- 模型目录 JSON 产物发布到 R2。
+- 贡献者门禁 workflow。
+
+以上范围由 `BUILD_PLAN.md` 的 D-103 等决策确定。

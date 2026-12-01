@@ -132,6 +132,8 @@ export class SessionManager {
 	private readonly projectDir: string; // 工作目录
 	private readonly persist: boolean; // 是否持久化
 	private flushed = false; // 内存里的内容是否全部写入文件
+	/** 会话内容版本号；条目变化时递增，供 UI 缓存派生数据。 */
+	private revision = 0;
 	private fileEntries: FileEntry[] = []; // 内存里的完整会话文件内容
 	private byId = new Map<string, SessionEntry>(); // id-entry的索引
 	private leafId: string | null = null; // 最后一个entry的id
@@ -172,6 +174,7 @@ export class SessionManager {
 		this.byId.clear();
 		this.leafId = null;
 		this.flushed = false;
+		this.revision += 1;
 		if (this.persist) {
 			const fileTimestamp = timestamp.replace(/[:.]/g, "-");
 			this.sessionFile = join(this.sessionDir, `${fileTimestamp}_${this.sessionId}.jsonl`);
@@ -206,6 +209,7 @@ export class SessionManager {
 		}
 		this.sessionId = header.id;
 		this.fileEntries = entries;
+		this.revision += 1;
 		this.buildIndex();
 		this.flushed = true;
 	}
@@ -352,6 +356,11 @@ export class SessionManager {
 		return this.fileEntries.filter((entry): entry is SessionEntry => entry.type !== "session");
 	}
 
+	/** 会话内容版本号；每次条目变化递增。 */
+	getRevision(): number {
+		return this.revision;
+	}
+
 	getEntry(id: string): SessionEntry | undefined {
 		return this.byId.get(id);
 	}
@@ -415,6 +424,7 @@ export class SessionManager {
 		};
 
 		this.fileEntries = [header, ...path.map((entry) => ({ ...entry }))];
+		this.revision += 1;
 		this.sessionId = newSessionId;
 		if (!this.persist) {
 			this.buildIndex();
@@ -483,6 +493,7 @@ export class SessionManager {
 
 	private appendEntry(entry: SessionEntry): string {
 		this.fileEntries.push(entry);
+		this.revision += 1;
 		this.byId.set(entry.id, entry);
 		this.leafId = entry.id;
 		this.persistEntry(entry);

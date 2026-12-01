@@ -2,10 +2,14 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Terminal } from "@pipi/tui";
+import { Spacer, Text } from "@pipi/tui";
 import { afterEach, describe, expect, it } from "vitest";
 import { createAgentSession } from "../../src/agent-session/factory.ts";
 import { AgentSessionRuntime } from "../../src/agent-session/runtime.ts";
 import type { AgentModelRuntime } from "../../src/agent-session/types.ts";
+import { AssistantMessageComponent } from "../../src/modes/interactive/components/assistant-message.ts";
+import type { CustomEditor } from "../../src/modes/interactive/components/custom-editor.ts";
+import { UserMessageComponent } from "../../src/modes/interactive/components/user-message.ts";
 import { InteractiveMode } from "../../src/modes/interactive/interactive-mode.ts";
 import { SessionManager } from "../../src/session/manager.ts";
 import { assistantMessage, model, streamFrom } from "../compaction/fixtures.ts";
@@ -74,5 +78,389 @@ describe("InteractiveMode", () => {
 		mode.stop();
 
 		expect(host.session).toBe(created.session);
+	});
+
+	it("wires editor keybindings and clears the editor on Ctrl+C", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const modelRuntime = fakeRuntime();
+		const sessionManager = SessionManager.inMemory(projectDir);
+		const created = await createAgentSession({ projectDir, agentDir, sessionManager, modelRuntime });
+		const host = new AgentSessionRuntime(created.session, created.services, async (options) =>
+			createAgentSession({ ...options, modelRuntime }),
+		);
+		const mode = new InteractiveMode(host, { terminal: fakeTerminal(), tuiMode: "regular" });
+		await mode.init();
+		const editor = (mode as unknown as { editor: CustomEditor }).editor;
+
+		expect(editor.onCtrlD).toBeTypeOf("function");
+		expect(editor.onEscape).toBeTypeOf("function");
+		expect(editor.onPasteImage).toBeTypeOf("function");
+		for (const action of [
+			"app.clear",
+			"app.suspend",
+			"app.thinking.cycle",
+			"app.model.cycleForward",
+			"app.model.cycleBackward",
+			"app.model.select",
+			"app.tools.expand",
+			"app.thinking.toggle",
+			"app.editor.external",
+			"app.message.copy",
+			"app.message.followUp",
+			"app.message.dequeue",
+			"app.session.new",
+			"app.session.tree",
+			"app.session.resume",
+		] as const) {
+			expect(editor.actionHandlers.has(action)).toBe(true);
+		}
+
+		editor.setText("draft");
+		editor.handleInput("\x03");
+		expect(editor.getText()).toBe("");
+		mode.stop();
+	});
+
+	it("fills the fullscreen viewport and provides slash command completion", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const modelRuntime = fakeRuntime();
+		const sessionManager = SessionManager.inMemory(projectDir);
+		const created = await createAgentSession({ projectDir, agentDir, sessionManager, modelRuntime });
+		const host = new AgentSessionRuntime(created.session, created.services, async (options) =>
+			createAgentSession({ ...options, modelRuntime }),
+		);
+		const mode = new InteractiveMode(host, { terminal: fakeTerminal(), tuiMode: "fullscreen" });
+		await mode.init();
+
+		const tui = (
+			mode as unknown as { tui: { renderNow(force?: boolean): void; currentLayout?: { lines: string[] } } }
+		).tui;
+		tui.renderNow(true);
+		expect(tui.currentLayout?.lines.length).toBe(24);
+
+		const editor = (mode as unknown as { editor: CustomEditor }).editor;
+		const provider = (
+			editor as unknown as {
+				autocompleteProvider: {
+					getSuggestions(
+						lines: string[],
+						line: number,
+						col: number,
+						options: { signal: AbortSignal },
+					): Promise<{ items: Array<{ value: string }> } | null>;
+				};
+			}
+		).autocompleteProvider;
+		const suggestions = await provider.getSuggestions(["/"], 0, 1, { signal: new AbortController().signal });
+		const values = suggestions?.items.map((item) => item.value) ?? [];
+		for (const command of [
+			"settings",
+			"model",
+			"tree",
+			"thinking",
+			"scoped-models",
+			"export",
+			"import",
+			"copy",
+			"name",
+			"session",
+			"fork",
+			"clone",
+			"trust",
+			"login",
+			"logout",
+			"new",
+			"compact",
+			"resume",
+			"reload",
+			"quit",
+		]) {
+			expect(values).toContain(command);
+		}
+		expect(values).not.toContain("help");
+		expect(values).not.toContain("share");
+		expect(values).not.toContain("hotkeys");
+		expect(values).not.toContain("changelog");
+		mode.stop();
+	});
+
+	it("offers model and thinking argument completions", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const modelRuntime = fakeRuntime();
+		const sessionManager = SessionManager.inMemory(projectDir);
+		const created = await createAgentSession({ projectDir, agentDir, sessionManager, modelRuntime });
+		const host = new AgentSessionRuntime(created.session, created.services, async (options) =>
+			createAgentSession({ ...options, modelRuntime }),
+		);
+		const mode = new InteractiveMode(host, { terminal: fakeTerminal(), tuiMode: "regular" });
+		await mode.init();
+		const editor = (mode as unknown as { editor: CustomEditor }).editor;
+		const provider = (
+			editor as unknown as {
+				autocompleteProvider: {
+					getSuggestions(
+						lines: string[],
+						line: number,
+						col: number,
+						options: { signal: AbortSignal },
+					): Promise<{ items: Array<{ value: string }> } | null>;
+				};
+			}
+		).autocompleteProvider;
+		const modelArgs = await provider.getSuggestions(["/model "], 0, 7, {
+			signal: new AbortController().signal,
+		});
+		const currentModel = host.session.model;
+		expect(currentModel).toBeDefined();
+		expect(modelArgs?.items[0]?.value).toBe(`${currentModel?.provider}/${currentModel?.id}`);
+		const thinkingArgs = await provider.getSuggestions(["/thinking "], 0, 10, {
+			signal: new AbortController().signal,
+		});
+		expect(thinkingArgs?.items.map((item) => item.value)).toContain("off");
+		mode.stop();
+	});
+
+	it("restores the editor after closing a selector", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const modelRuntime = fakeRuntime();
+		const sessionManager = SessionManager.inMemory(projectDir);
+		const created = await createAgentSession({ projectDir, agentDir, sessionManager, modelRuntime });
+		const host = new AgentSessionRuntime(created.session, created.services, async (options) =>
+			createAgentSession({ ...options, modelRuntime }),
+		);
+		const mode = new InteractiveMode(host, { terminal: fakeTerminal(), tuiMode: "regular" });
+		await mode.init();
+		const internals = mode as unknown as {
+			editor: CustomEditor;
+			editorSlot: { children: unknown[] };
+			openModelSelector(): void;
+			tui: { getFocusedComponent(): { handleInput?(data: string): void } | null };
+		};
+		internals.openModelSelector();
+		expect(internals.editorSlot.children[0]).not.toBe(internals.editor);
+
+		internals.tui.getFocusedComponent()?.handleInput?.("\x1b");
+		expect(internals.editorSlot.children[0]).toBe(internals.editor);
+		mode.stop();
+	});
+
+	it("closes the settings selector on escape", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const modelRuntime = fakeRuntime();
+		const sessionManager = SessionManager.inMemory(projectDir);
+		const created = await createAgentSession({ projectDir, agentDir, sessionManager, modelRuntime });
+		const host = new AgentSessionRuntime(created.session, created.services, async (options) =>
+			createAgentSession({ ...options, modelRuntime }),
+		);
+		const mode = new InteractiveMode(host, { terminal: fakeTerminal(), tuiMode: "regular" });
+		await mode.init();
+		const internals = mode as unknown as {
+			editor: CustomEditor;
+			editorSlot: { children: unknown[] };
+			openSettingsSelector(): void;
+			tui: { getFocusedComponent(): { handleInput?(data: string): void } | null };
+		};
+		internals.openSettingsSelector();
+		expect(internals.editorSlot.children[0]).not.toBe(internals.editor);
+
+		internals.tui.getFocusedComponent()?.handleInput?.("\x1b");
+		expect(internals.editorSlot.children[0]).toBe(internals.editor);
+		mode.stop();
+	});
+
+	it("cancels choice overlays on escape", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const modelRuntime = fakeRuntime();
+		const sessionManager = SessionManager.inMemory(projectDir);
+		const created = await createAgentSession({ projectDir, agentDir, sessionManager, modelRuntime });
+		const host = new AgentSessionRuntime(created.session, created.services, async (options) =>
+			createAgentSession({ ...options, modelRuntime }),
+		);
+		const mode = new InteractiveMode(host, { terminal: fakeTerminal(), tuiMode: "regular" });
+		await mode.init();
+		const internals = mode as unknown as {
+			requestChoice(title: string, items: Array<{ value: string; label: string }>): Promise<string | undefined>;
+			tui: { getFocusedComponent(): { handleInput?(data: string): void } | null };
+		};
+		const pending = internals.requestChoice("Pick", [{ value: "a", label: "a" }]);
+		internals.tui.getFocusedComponent()?.handleInput?.("\x1b");
+		await expect(pending).resolves.toBeUndefined();
+		mode.stop();
+	});
+
+	it("writes statuses to the transcript and coalesces consecutive ones", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const modelRuntime = fakeRuntime();
+		const sessionManager = SessionManager.inMemory(projectDir);
+		const created = await createAgentSession({ projectDir, agentDir, sessionManager, modelRuntime });
+		const host = new AgentSessionRuntime(created.session, created.services, async (options) =>
+			createAgentSession({ ...options, modelRuntime }),
+		);
+		const mode = new InteractiveMode(host, { terminal: fakeTerminal(), tuiMode: "regular" });
+		await mode.init();
+		const internals = mode as unknown as {
+			documentContainer: { children: unknown[] };
+			statusContainer: { children: unknown[] };
+			showStatus(message: string): void;
+			showError(message: string): void;
+		};
+		const before = internals.documentContainer.children.length;
+		internals.showStatus("first");
+		internals.showStatus("second");
+		expect(internals.documentContainer.children.length).toBe(before + 2);
+		internals.showError("third");
+		expect(internals.documentContainer.children.length).toBe(before + 4);
+		expect(internals.statusContainer.children.length).toBe(0);
+		mode.stop();
+	});
+
+	it("adds a spacer before subsequent user messages", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const modelRuntime = fakeRuntime();
+		const sessionManager = SessionManager.inMemory(projectDir);
+		const created = await createAgentSession({ projectDir, agentDir, sessionManager, modelRuntime });
+		const host = new AgentSessionRuntime(created.session, created.services, async (options) =>
+			createAgentSession({ ...options, modelRuntime }),
+		);
+		const mode = new InteractiveMode(host, { terminal: fakeTerminal(), tuiMode: "regular" });
+		await mode.init();
+		const internals = mode as unknown as {
+			documentContainer: { children: unknown[] };
+			handleEvent(event: unknown): Promise<void>;
+		};
+		const before = internals.documentContainer.children.length;
+		await internals.handleEvent({ type: "message_start", message: { role: "user", content: "one" } });
+		const afterFirst = internals.documentContainer.children.length;
+		expect(afterFirst).toBeGreaterThan(before);
+		await internals.handleEvent({ type: "message_start", message: { role: "user", content: "two" } });
+		expect(internals.documentContainer.children.length).toBe(afterFirst + 2);
+		expect(internals.documentContainer.children[afterFirst]).toBeInstanceOf(Spacer);
+		mode.stop();
+	});
+
+	it("starts a new session and announces it", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const modelRuntime = fakeRuntime();
+		const sessionManager = SessionManager.inMemory(projectDir);
+		const created = await createAgentSession({ projectDir, agentDir, sessionManager, modelRuntime });
+		const host = new AgentSessionRuntime(created.session, created.services, async (options) =>
+			createAgentSession({ ...options, modelRuntime }),
+		);
+		const mode = new InteractiveMode(host, { terminal: fakeTerminal(), tuiMode: "regular" });
+		await mode.init();
+		const internals = mode as unknown as {
+			documentContainer: { children: unknown[] };
+			handleCommand(line: string): Promise<void>;
+		};
+		const beforeId = host.session.sessionId;
+		await internals.handleCommand("new");
+		expect(host.session.sessionId).not.toBe(beforeId);
+		const last = internals.documentContainer.children.at(-1);
+		expect(last).toBeInstanceOf(Text);
+		expect((last as Text).render(80).join("")).toContain("New session started");
+		mode.stop();
+	});
+
+	it("rebuilds the transcript from session entries", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const modelRuntime = fakeRuntime();
+		const sessionManager = SessionManager.inMemory(projectDir);
+		sessionManager.appendMessage({ role: "user", content: "hello", timestamp: Date.now() });
+		sessionManager.appendMessage(assistantMessage("reply"));
+		const created = await createAgentSession({ projectDir, agentDir, sessionManager, modelRuntime });
+		const host = new AgentSessionRuntime(created.session, created.services, async (options) =>
+			createAgentSession({ ...options, modelRuntime }),
+		);
+		const mode = new InteractiveMode(host, { terminal: fakeTerminal(), tuiMode: "regular" });
+		await mode.init();
+		const internals = mode as unknown as {
+			documentContainer: { children: unknown[] };
+			rebuildTranscript(): void;
+		};
+		internals.rebuildTranscript();
+		const children = internals.documentContainer.children;
+		expect(children.some((child) => child instanceof UserMessageComponent)).toBe(true);
+		expect(children.some((child) => child instanceof AssistantMessageComponent)).toBe(true);
+		mode.stop();
+	});
+
+	it("switches TUI mode without rebuilding components", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const modelRuntime = fakeRuntime();
+		const sessionManager = SessionManager.inMemory(projectDir);
+		const created = await createAgentSession({ projectDir, agentDir, sessionManager, modelRuntime });
+		const host = new AgentSessionRuntime(created.session, created.services, async (options) =>
+			createAgentSession({ ...options, modelRuntime }),
+		);
+		const mode = new InteractiveMode(host, { terminal: fakeTerminal(), tuiMode: "fullscreen" });
+		await mode.init();
+		const internals = mode as unknown as {
+			renderer: { mode: "regular" | "fullscreen" };
+			editor: CustomEditor;
+			switchTuiMode(mode: "regular" | "fullscreen"): boolean;
+		};
+		const editor = internals.editor;
+		expect(internals.renderer.mode).toBe("fullscreen");
+		expect(internals.switchTuiMode("regular")).toBe(true);
+		expect(internals.renderer.mode).toBe("regular");
+		expect(internals.editor).toBe(editor);
+		expect(internals.switchTuiMode("fullscreen")).toBe(true);
+		expect(internals.renderer.mode).toBe("fullscreen");
+		mode.stop();
+	});
+
+	it("renders a startup header and expands it with the tools toggle", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const modelRuntime = fakeRuntime();
+		const sessionManager = SessionManager.inMemory(projectDir);
+		const created = await createAgentSession({ projectDir, agentDir, sessionManager, modelRuntime });
+		const host = new AgentSessionRuntime(created.session, created.services, async (options) =>
+			createAgentSession({ ...options, modelRuntime }),
+		);
+		const mode = new InteractiveMode(host, { terminal: fakeTerminal(), tuiMode: "regular" });
+		await mode.init();
+		const internals = mode as unknown as {
+			headerComponent?: { render(width: number): string[] };
+			toggleToolExpansion(): void;
+		};
+		expect(internals.headerComponent).toBeDefined();
+		const collapsed = internals.headerComponent?.render(120).join("\n") ?? "";
+		expect(collapsed).toContain("pipi");
+		expect(collapsed).toContain("startup help");
+
+		internals.toggleToolExpansion();
+		const expanded = internals.headerComponent?.render(120).join("\n") ?? "";
+		expect(expanded).toContain("to interrupt");
+		expect(expanded).not.toBe(collapsed);
+		mode.stop();
+	});
+
+	it("sets the terminal title to pipi", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const modelRuntime = fakeRuntime();
+		const sessionManager = SessionManager.inMemory(projectDir);
+		const created = await createAgentSession({ projectDir, agentDir, sessionManager, modelRuntime });
+		const host = new AgentSessionRuntime(created.session, created.services, async (options) =>
+			createAgentSession({ ...options, modelRuntime }),
+		);
+		const titles: string[] = [];
+		const terminal = { ...fakeTerminal(), setTitle: (title: string) => titles.push(title) };
+		const mode = new InteractiveMode(host, { terminal, tuiMode: "regular" });
+		await mode.init();
+		expect(titles.at(-1)).toContain("pipi");
+		mode.stop();
 	});
 });

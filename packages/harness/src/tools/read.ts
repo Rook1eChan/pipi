@@ -47,6 +47,8 @@ const defaultReadOperations: ReadOperations = {
 export interface ReadToolOptions {
 	/** 是否自动压缩图片。默认 true。 */
 	autoResizeImages?: boolean;
+	/** 是否禁用图片读取；true 时退回文字说明。 */
+	blockImages?: boolean;
 	/** 当前模型是否支持图片输入；false 时在结果里附一句说明。 */
 	modelSupportsImages?: boolean;
 	operations?: ReadOperations;
@@ -111,6 +113,7 @@ export function createReadToolDefinition(
 	options?: ReadToolOptions,
 ): ToolDefinition<ReadToolInput, ReadToolDetails | undefined> {
 	const autoResizeImages = options?.autoResizeImages ?? true;
+	const blockImages = options?.blockImages ?? false;
 	const modelSupportsImages = options?.modelSupportsImages ?? true;
 	const ops = options?.operations ?? defaultReadOperations;
 
@@ -146,22 +149,31 @@ export function createReadToolDefinition(
 						let output: ReadOutput;
 						const mimeType = ops.detectImageMimeType ? await ops.detectImageMimeType(absolutePath) : undefined;
 						if (mimeType) {
-							const buffer = await ops.readFile(absolutePath);
-							const processed = await processImage(buffer, mimeType, { autoResizeImages });
-							if (!processed.ok) {
-								const text = [`Read image file [${mimeType}]`, processed.message];
-								if (!modelSupportsImages) text.push(NO_IMAGE_NOTE);
-								output = { content: [{ type: "text", text: text.join("\n") }], details: undefined };
-							} else {
-								const text = [`Read image file [${processed.mimeType}]`, ...processed.hints];
-								if (!modelSupportsImages) text.push(NO_IMAGE_NOTE);
+							if (blockImages) {
 								output = {
 									content: [
-										{ type: "text", text: text.join("\n") },
-										{ type: "image", data: processed.data, mimeType: processed.mimeType },
+										{ type: "text", text: `Read image file [${mimeType}] (images are disabled in settings)` },
 									],
 									details: undefined,
 								};
+							} else {
+								const buffer = await ops.readFile(absolutePath);
+								const processed = await processImage(buffer, mimeType, { autoResizeImages });
+								if (!processed.ok) {
+									const text = [`Read image file [${mimeType}]`, processed.message];
+									if (!modelSupportsImages) text.push(NO_IMAGE_NOTE);
+									output = { content: [{ type: "text", text: text.join("\n") }], details: undefined };
+								} else {
+									const text = [`Read image file [${processed.mimeType}]`, ...processed.hints];
+									if (!modelSupportsImages) text.push(NO_IMAGE_NOTE);
+									output = {
+										content: [
+											{ type: "text", text: text.join("\n") },
+											{ type: "image", data: processed.data, mimeType: processed.mimeType },
+										],
+										details: undefined,
+									};
+								}
 							}
 						} else {
 							output = readText(await ops.readFile(absolutePath), input.path, input.offset, input.limit);

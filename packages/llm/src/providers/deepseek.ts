@@ -1,7 +1,7 @@
 import { openAICompletionsApi } from "../api/openai-completions.lazy.ts";
 import { envApiKeyAuth } from "../auth/helpers.ts";
+import { DEEPSEEK_MODELS } from "../models.generated.ts";
 import { createProvider, type Provider } from "../models.ts";
-import { DEEPSEEK_MODELS } from "./catalog/deepseek.ts";
 
 /** DeepSeek provider：OpenAI 兼容端点，差异由模型上的 compat 描述。 */
 export function deepseekProvider(): Provider<"openai-completions"> {

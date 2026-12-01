@@ -1,0 +1,26 @@
+name: npm audit
+
+on:
+  schedule:
+    # 00:00 China Standard Time (UTC+8) = 16:00 UTC of the previous day.
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Audit production vulnerabilities
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: Verify registry signatures
+        run: npm audit signatures --omit=dev

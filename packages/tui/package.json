@@ -1,22 +1,36 @@
 {
-  "name": "@pipi/tui",
-  "version": "0.0.0",
-  "private": true,
-  "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
-  },
-  "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "test": "vitest --run"
-  },
-  "dependencies": {
-    "get-east-asian-width": "1.6.0",
-    "marked": "18.0.5"
-  }
+	"name": "@pipi/tui",
+	"version": "0.0.0",
+	"type": "module",
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json",
+		"test": "vitest --run",
+		"clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+		"prepublishOnly": "npm run clean && npm run build"
+	},
+	"dependencies": {
+		"get-east-asian-width": "1.6.0",
+		"marked": "18.0.5"
+	},
+	"description": "Terminal UI core and components for pipi",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Rook1eChan/pipi.git",
+		"directory": "packages/tui"
+	},
+	"files": [
+		"dist",
+		"CHANGELOG.md"
+	],
+	"publishConfig": {
+		"access": "public"
+	}
 }

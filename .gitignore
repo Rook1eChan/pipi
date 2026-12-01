@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 .artifacts/
+.eval/
 *.log
 *.tsbuildinfo
 .DS_Store

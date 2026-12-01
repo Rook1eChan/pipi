@@ -3,13 +3,7 @@ import { allocateStackSizes, visibleStackEntries } from "./components/stack.ts";
 import { getLayoutNode } from "./layout-node.ts";
 import { cropKittyImageLine, getKittyImageMetadata, isImageLine } from "./terminal-image.ts";
 import { type Component, CURSOR_MARKER, compositeTuiLine } from "./tui.ts";
-import {
-	extractAnsiCode,
-	getActiveBackgroundAnsi,
-	getGraphemeCellRange,
-	sliceByColumn,
-	visibleWidth,
-} from "./utils.ts";
+import { getActiveBackgroundAnsi, sliceByColumn, visibleWidth } from "./utils.ts";
 
 const OSC133_ZONE_PREFIX = /^(?:\x1b\]133;[ABC](?:\x07|\x1b\\))+/;
 
@@ -249,32 +243,33 @@ function layoutComponent(
 function replaceScrollbarCell(
 	line: string,
 	column: number,
-	totalWidth: number,
 	replacement: string,
 	preserveTargetBackground: boolean,
 ): string {
 	if (isImageLine(line)) return line;
 
-	const graphemeRange = getGraphemeCellRange(line, column);
-	const start = graphemeRange?.start ?? column;
-	const end = graphemeRange?.end ?? column + 1;
-	const before = sliceByColumn(line, 0, start, true);
-	const target = sliceByColumn(line, start, end - start, true);
-	const after = sliceByColumn(line, end, Math.max(0, totalWidth - end), true);
-
-	let targetPrefix = "";
-	let targetIndex = 0;
-	while (targetIndex < target.length) {
-		const ansi = extractAnsiCode(target, targetIndex);
-		if (!ansi) break;
-		targetPrefix += ansi.code;
-		targetIndex += ansi.length;
+	// Fast path: the line ends before the scrollbar column, so only padding is needed.
+	const width = visibleWidth(line);
+	if (width <= column) {
+		return `${line}${" ".repeat(column - width)}${replacement}`;
 	}
-	const beforePadding = " ".repeat(Math.max(0, start - visibleWidth(before)));
-	const cellPaddingBefore = " ".repeat(Math.max(0, column - start));
-	const cellPaddingAfter = " ".repeat(Math.max(0, end - column - 1));
-	const targetStyle = `\x1b[0m\x1b]8;;\x07${preserveTargetBackground ? getActiveBackgroundAnsi(targetPrefix) : ""}`;
-	return `${before}${beforePadding}${targetStyle}${cellPaddingBefore}${replacement}${cellPaddingAfter}${after}`;
+
+	// Fast path: full-width lines are usually padded with spaces before style resets.
+	// Drop that one trailing space instead of slicing the whole line.
+	const trailingAnsi = /(?:\x1b\[[0-9;]*m|\x1b\]8;;\x07)+$/.exec(line);
+	const body = trailingAnsi ? line.slice(0, trailingAnsi.index) : line;
+	if (body.endsWith(" ")) {
+		const background = preserveTargetBackground ? getActiveBackgroundAnsi(body) : "";
+		return `${body.slice(0, -1)}${background}${replacement}${trailingAnsi ? trailingAnsi[0] : ""}`;
+	}
+
+	// Only slice once; the scrollbar occupies the last visible cell and the rest is clipped.
+	const before = sliceByColumn(line, 0, column, true);
+	const beforeWidth = visibleWidth(before);
+	const padding = " ".repeat(Math.max(0, column - beforeWidth));
+	const background = preserveTargetBackground ? getActiveBackgroundAnsi(before) : "";
+	const targetStyle = `\x1b[0m\x1b]8;;\x07${background}`;
+	return `${before}${padding}${targetStyle}${replacement}`;
 }
 
 export function getScrollbarGeometry(box: LayoutBox, includeHiddenAuto = false): ScrollbarGeometry | undefined {
@@ -306,7 +301,7 @@ export function getScrollbarGeometry(box: LayoutBox, includeHiddenAuto = false):
 	};
 }
 
-function paintScrollbar(box: LayoutBox, screen: string[], totalWidth: number): void {
+function paintScrollbar(box: LayoutBox, screen: string[]): void {
 	const geometry = getScrollbarGeometry(box);
 	if (!geometry || !box.scrollView) return;
 
@@ -320,7 +315,6 @@ function paintScrollbar(box: LayoutBox, screen: string[], totalWidth: number): v
 		screen[row] = replaceScrollbarCell(
 			screen[row] ?? "",
 			geometry.column,
-			totalWidth,
 			replacement,
 			box.scrollView.scrollbar !== "always",
 		);
@@ -373,7 +367,7 @@ function paintBox(box: LayoutBox, screen: string[], totalWidth: number): void {
 		}
 	}
 
-	paintScrollbar(box, screen, totalWidth);
+	paintScrollbar(box, screen);
 }
 
 export function renderLayoutFrame(

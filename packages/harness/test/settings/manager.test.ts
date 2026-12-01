@@ -205,6 +205,28 @@ describe("settings getters and setters", () => {
 			prompts: { agent: ["c"], project: [] },
 		});
 	});
+
+	it("exposes interactive defaults and persists tui mode", async () => {
+		const projectDir = await tempDir();
+		const agentDir = await tempDir();
+		const manager = SettingsManager.create(projectDir, agentDir);
+
+		expect(manager.getEditorPaddingX()).toBe(0);
+		expect(manager.getImageWidthCells()).toBe(60);
+		expect(manager.getImageAutoResize()).toBe(true);
+		expect(manager.getBlockImages()).toBe(false);
+		expect(manager.getShowTerminalProgress()).toBe(false);
+		expect(manager.getDoubleEscapeAction()).toBe("tree");
+		expect(manager.getMermaidRenderingMode()).toBe("streaming");
+		expect(manager.getFullscreenScrollbar()).toBe("auto");
+		expect(manager.getFullscreenCopyOnSelect()).toBe(true);
+		expect(manager.getFullscreenExitOutput()).toBe("transcript");
+
+		manager.setTuiMode("regular");
+		await manager.flush();
+		const saved = JSON.parse(await readFile(join(agentDir, "settings.json"), "utf8")) as { tuiMode?: string };
+		expect(saved.tuiMode).toBe("regular");
+	});
 });
 
 describe("settings diagnostics", () => {

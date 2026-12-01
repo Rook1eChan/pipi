@@ -27,6 +27,7 @@ pipi/
 | [docs/LEARNING_PLAN.md](docs/LEARNING_PLAN.md) | 26 门课程的顺序、依赖、覆盖范围与学习状态 |
 | [docs/SOURCE_COVERAGE.md](docs/SOURCE_COVERAGE.md) | 原项目逐文件覆盖、模块职责与课程归属 |
 | [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md) | 项目决策表、已批准构建任务与验收状态 |
+| [docs/RELEASE.md](docs/RELEASE.md) | 构建、检查、发布、workflow 与评测操作说明 |
 
 已生成的课程：
 
@@ -36,6 +37,27 @@ pipi/
 | [01](docs/01-engineering-base.md) | 工程基座 |
 | [02](docs/02-core-types.md) | LLM 数据契约 |
 | [03](docs/03-streaming-protocol.md) | 流式响应协议 |
+| [04](docs/04-provider-registry.md) | Provider 注册表与模型目录 |
+| [05](docs/05-openai-adapter.md) | 第一个 API 适配器（OpenAI 兼容） |
+| [06](docs/06-api-families.md) | 多 API 家族与请求基础设施 |
+| [07](docs/07-auth-and-credentials.md) | API Key 认证与凭据 |
+| [08](docs/08-images.md) | 图像输入与生成（可选） |
+| [09](docs/09-agent-loop.md) | Agent 循环与事件协议 |
+| [10](docs/10-agent-state.md) | Agent 状态机与消息队列 |
+| [11](docs/11-tool-execution.md) | 工具执行语义 |
+| [12](docs/12-builtin-tools.md) | 内置工具 |
+| [13](docs/13-session-persistence.md) | 会话持久化与分支 |
+| [14](docs/14-prompts-context-skills.md) | 提示、上下文与技能 |
+| [15](docs/15-compaction.md) | 上下文压缩与分支摘要 |
+| [16](docs/16-cli-config-trust.md) | CLI、配置与项目信任 |
+| [17](docs/17-agent-session.md) | AgentSession 编排 |
+| [18](docs/18-model-runtime.md) | 模型运行时与解析 |
+| [19](docs/19-run-modes.md) | 运行模式 |
+| [20](docs/20-extensions-packages.md) | 扩展系统与包管理 |
+| [21](docs/21-tui-core.md) | 终端与渲染内核 |
+| [22](docs/22-tui-components.md) | 组件与编辑器 |
+| [23](docs/23-interactive-mode.md) | 交互模式 |
+| [24](docs/24-build-release-evals.md) | 构建、发布与评测 |
 
 每门课程包含：A（概念与功能）、讨论与确认记录、B（实现规划）。与整体系统的关系放在 A 末尾，复现选项与待确认决策放在 B 末尾。
 
@@ -56,10 +78,17 @@ pipi/
 
 ## 当前进度
 
-- 课程 00：验收通过（约定类，无代码）。
-- 课程 01：验收通过。
-- 课程 02：验收通过；课程 03：验收通过。
-- 课程 04：验收通过；课程 05：验收通过。
-- 课程 06 暂缓；课程 07 文档已生成，待学习；课程 08–25 尚未生成。
-- `BUILD_PLAN.md`：课程 01–05 任务均已验收。
-- 复现代码：课程 01 骨架、02 类型层、03 流式协议、04 Provider 注册表、05 OpenAI 兼容 adapter 完成。
+- 课程 00–05、07、09–24 已实现；课程 06 暂缓，课程 08 跳过。
+- 课程 23、24 已验收；课程 00–24 的复现范围已完成验收。
+- `BUILD_PLAN.md`：课程 01–24 的任务记录与验收状态。
+- 复现代码：`llm`、`agent`、`tui`、`harness`、`eval` 五个包，包含 CLI、交互模式、扩展系统、会话持久化、构建与发布设施。
+
+## 构建与运行
+
+```bash
+npm ci --ignore-scripts
+npm run build
+node packages/harness/dist/bundle/cli.js --help
+```
+
+完整的构建、检查、发布与评测说明见 [docs/RELEASE.md](docs/RELEASE.md)。

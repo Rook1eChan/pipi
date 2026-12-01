@@ -1,6 +1,6 @@
 # 23 交互模式
 
-> 课程状态：待用户验收
+> 课程状态：验收通过
 > 覆盖模块：`modes/interactive/*`、`core/keybindings.ts`、`core/footer-data-provider.ts`、`core/export-html/*`
 > 课程文件：23-interactive-mode.md
 > 本课产出：理解交互模式如何把 AgentSession、TUI 组件、输入、选择器、主题与扩展 UI 组织成一个可持续运行的终端应用。
@@ -386,7 +386,13 @@ packages/harness/src/
 
 ### 4.7 当前实现边界
 
-- settings 选择器与部分二级设置菜单尚未接到交互模式；模型、思考、会话、树选择器已接线。
+- 斜杠命令已接线：`/settings`、`/model`、`/tree`、`/thinking`、`/scoped-models`、`/export`、`/import`、`/copy`、`/name`、`/session`、`/fork`、`/clone`、`/trust`、`/login`、`/logout`、`/new`、`/compact`、`/resume`、`/reload`、`/quit`；`/help` 已移除。
+- `/settings` 的外观类选项实时生效；`TUI mode` 在 fullscreen 与 regular 间立即切换；主题切换后强制重绘。
+- 启动 header 显示版本、快捷键提示与已加载资源；终端标题为 `pipi`；fullscreen 向上滚动时显示跳转到最新消息的指示。
+- `mermaid`、cache miss notices、changelog、install telemetry、warnings 等选项可以保存，但对应功能尚未实现。
+- 按范围决定不实现 `/share`、`/hotkeys`、`/changelog`；`/export` 仍只支持 JSONL，HTML 导出未实现，按 D-102 后置。
+- `/model`、`/thinking` 支持参数直接设置；补全包含命令参数与已启用的 skill 命令。
 - 扩展 UI 的 select/confirm/input/editor 已接入基础覆盖层；自定义 footer/header/editor、widget 组件工厂仍为简化实现。
 - 语法高亮由主题模块提供纯色降级，完整高亮器未接入；mermaid 组件未接入。
-- 图片粘贴、剪贴板、HTML 导出未实现，按 D-102 仍后置。
+- 编辑器快捷键已接线：Escape 中止、Ctrl+C 清空/双击退出、Ctrl+D 退出、模型与思考循环、工具展开、思考块切换、外部编辑器、消息复制与文本粘贴。
+- 图片粘贴仅做文本回退；登录只支持 API key，OAuth 后置。

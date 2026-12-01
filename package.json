@@ -1,24 +1,49 @@
 {
-  "name": "pipi-monorepo",
-  "version": "0.0.0",
-  "private": true,
-  "type": "module",
-  "workspaces": [
-    "packages/*"
-  ],
-  "engines": {
-    "node": ">=22.19.0"
-  },
-  "scripts": {
-    "build": "npm run build -w @pipi/llm && npm run build -w @pipi/tui && npm run build -w @pipi/agent && npm run build -w @pipi/harness && npm run build -w @pipi/eval",
-    "test": "npm run test --workspaces --if-present",
-    "check": "biome check --error-on-warnings . && tsc --noEmit"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "2.3.5",
-    "@types/node": "22.19.19",
-    "@types/proper-lockfile": "4.1.4",
-    "typescript": "5.9.3",
-    "vitest": "4.1.9"
-  }
+	"name": "pipi-monorepo",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"workspaces": [
+		"packages/*"
+	],
+	"engines": {
+		"node": ">=22.19.0"
+	},
+	"scripts": {
+		"build": "npm run build -w @pipi/tui && npm run build -w @pipi/llm && npm run build -w @pipi/agent && npm run build -w @pipi/harness",
+		"test": "npm run test --workspaces --if-present",
+		"check": "biome check --error-on-warnings . && npm run check:pinned-deps && npm run check:runtime-deps && npm run check:ts-imports && npm run check:entry-graphs && npm run check:shrinkwrap && tsc --noEmit",
+		"clean": "npm run clean --workspaces --if-present",
+		"build:offline": "npm run build -w @pipi/tui && npm run build:offline -w @pipi/llm && npm run build -w @pipi/agent && npm run build -w @pipi/harness",
+		"check:package-install": "node scripts/coding-agent-consumer.mjs",
+		"pack:release": "node scripts/pack-release.mjs",
+		"prepublishOnly": "npm run clean && npm run build && npm run shrinkwrap:harness",
+		"publish": "npm run prepublishOnly && node scripts/publish.mjs",
+		"publish:dry": "npm run prepublishOnly && node scripts/publish.mjs --dry-run",
+		"release:local": "node scripts/local-release.mjs",
+		"release:patch": "node scripts/release.mjs patch",
+		"release:minor": "node scripts/release.mjs minor",
+		"release:major": "node scripts/release.mjs major",
+		"shrinkwrap:harness": "npm run shrinkwrap -w @pipi/harness",
+		"version:patch": "npm version patch --workspaces --no-git-tag-version --no-workspaces-update && node scripts/sync-versions.js && npm install --package-lock-only --ignore-scripts",
+		"version:minor": "npm version minor --workspaces --no-git-tag-version --no-workspaces-update && node scripts/sync-versions.js && npm install --package-lock-only --ignore-scripts",
+		"version:major": "npm version major --workspaces --no-git-tag-version --no-workspaces-update && node scripts/sync-versions.js && npm install --package-lock-only --ignore-scripts",
+		"version:set": "npm version --workspaces --no-workspaces-update",
+		"generate:models": "npm run generate:models -w @pipi/llm",
+		"check:model-data": "npm run check:model-data -w @pipi/llm",
+		"check:entry-graphs": "node scripts/check-entry-graphs.mjs",
+		"check:pinned-deps": "node scripts/check-pinned-deps.mjs",
+		"check:runtime-deps": "node scripts/check-runtime-deps.mjs",
+		"check:shrinkwrap": "node packages/harness/scripts/generate-shrinkwrap.mjs --check",
+		"check:ts-imports": "node scripts/check-ts-relative-imports.mjs",
+		"eval": "npm run eval -w @pipi/eval --"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.3.5",
+		"@types/node": "22.19.19",
+		"@types/proper-lockfile": "4.1.4",
+		"esbuild": "0.28.1",
+		"typescript": "5.9.3",
+		"vitest": "4.1.9"
+	}
 }

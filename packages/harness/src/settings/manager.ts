@@ -1,10 +1,20 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { ModelThinkingLevel } from "@pipi/llm";
 import lockfile from "proper-lockfile";
 import { PROJECT_CONFIG_DIR } from "../config.ts";
 import { normalizePath, resolvePath } from "../utils/paths.ts";
 import { stripBom } from "../utils/text.ts";
-import type { DefaultProjectTrust, Settings, SettingsError, SettingsScope } from "./types.ts";
+import type {
+	DefaultProjectTrust,
+	FullscreenExitOutput,
+	FullscreenScrollbar,
+	MermaidRenderingMode,
+	Settings,
+	SettingsError,
+	SettingsScope,
+	WarningSettings,
+} from "./types.ts";
 
 export interface SettingsManagerCreateOptions {
 	/** 项目是否可信；false 时完全不读项目层，默认 true。 */
@@ -436,14 +446,29 @@ export class SettingsManager {
 		return this.settings.modelThinkingLevels?.[`${provider}/${modelId}`];
 	}
 
-	setModelThinkingLevel(
-		provider: string,
-		modelId: string,
-		level: NonNullable<Settings["defaultThinkingLevel"]>,
-	): void {
+	setModelThinkingLevel(provider: string, modelId: string, level: ModelThinkingLevel): void {
+		if (level === "off") {
+			this.removeModelThinkingLevel(provider, modelId);
+			return;
+		}
 		if (!this.agentSettings.modelThinkingLevels) this.agentSettings.modelThinkingLevels = {};
 		this.agentSettings.modelThinkingLevels[`${provider}/${modelId}`] = level;
 		this.markAgentModified("modelThinkingLevels");
+		this.save();
+	}
+
+	removeModelThinkingLevel(provider: string, modelId: string): void {
+		const overrides = this.agentSettings.modelThinkingLevels;
+		if (!overrides) return;
+		delete overrides[`${provider}/${modelId}`];
+		this.markAgentModified("modelThinkingLevels");
+		this.save();
+	}
+
+	/** 写 agent 层的任意字段并持久化；交互设置页使用。 */
+	setAgentSetting<K extends keyof Settings>(key: K, value: Settings[K]): void {
+		this.agentSettings[key] = value;
+		this.markAgentModified(key);
 		this.save();
 	}
 
@@ -499,6 +524,7 @@ export class SettingsManager {
 	setTuiMode(mode: "regular" | "fullscreen"): void {
 		this.agentSettings.tuiMode = mode;
 		this.markAgentModified("tuiMode");
+		this.save();
 	}
 
 	setTheme(theme: string): void {
@@ -720,6 +746,82 @@ export class SettingsManager {
 
 	getThinkingBudgets() {
 		return this.settings.thinkingBudgets ? { ...this.settings.thinkingBudgets } : undefined;
+	}
+
+	// ---------------------------------------------------------------------
+	// 终端、图片与交互外观
+	// ---------------------------------------------------------------------
+
+	getShowImages(): boolean {
+		return this.settings.terminal?.showImages ?? true;
+	}
+
+	getImageWidthCells(): number {
+		const width = this.settings.terminal?.imageWidthCells;
+		return typeof width === "number" && Number.isFinite(width) ? width : 60;
+	}
+
+	getImageAutoResize(): boolean {
+		return this.settings.images?.autoResize ?? true;
+	}
+
+	getBlockImages(): boolean {
+		return this.settings.images?.blockImages ?? false;
+	}
+
+	getClearOnShrink(): boolean {
+		return this.settings.terminal?.clearOnShrink ?? false;
+	}
+
+	getShowTerminalProgress(): boolean {
+		return this.settings.terminal?.showTerminalProgress ?? false;
+	}
+
+	getShowHardwareCursor(): boolean {
+		return this.settings.showHardwareCursor ?? process.env.PIPI_HARDWARE_CURSOR === "1";
+	}
+
+	getEditorPaddingX(): number {
+		return this.settings.editorPaddingX ?? 0;
+	}
+
+	getOutputPad(): 0 | 1 {
+		return this.settings.outputPad === 0 ? 0 : 1;
+	}
+
+	getAutocompleteMaxVisible(): number {
+		return this.settings.autocompleteMaxVisible ?? 5;
+	}
+
+	getFullscreenExitOutput(): FullscreenExitOutput {
+		return this.settings.fullscreenExitOutput === "resume-hint" ? "resume-hint" : "transcript";
+	}
+
+	getFullscreenScrollbar(): FullscreenScrollbar {
+		const mode = this.settings.fullscreenScrollbar;
+		return mode === "always" || mode === "hidden" ? mode : "auto";
+	}
+
+	getFullscreenCopyOnSelect(): boolean {
+		return this.settings.fullscreenCopyOnSelect ?? true;
+	}
+
+	getDoubleEscapeAction(): "fork" | "tree" | "none" {
+		return this.settings.doubleEscapeAction ?? "tree";
+	}
+
+	getTreeFilterMode(): "default" | "no-tools" | "user-only" | "all" {
+		const mode = this.settings.treeFilterMode;
+		return mode === "no-tools" || mode === "user-only" || mode === "all" ? mode : "default";
+	}
+
+	getMermaidRenderingMode(): MermaidRenderingMode {
+		const mode = this.settings.markdown?.mermaid;
+		return mode === "off" || mode === "final" ? mode : "streaming";
+	}
+
+	getWarnings(): WarningSettings {
+		return { ...(this.settings.warnings ?? {}) };
 	}
 
 	/** 记录项目层某个字段被修改。 */

@@ -1,7 +1,7 @@
 import { openAICompletionsApi } from "../api/openai-completions.lazy.ts";
 import { envApiKeyAuth } from "../auth/helpers.ts";
+import { OPENAI_MODELS } from "../models.generated.ts";
 import { createProvider, type Provider } from "../models.ts";
-import { OPENAI_MODELS } from "./catalog/openai.ts";
 
 /** OpenAI provider：使用官方 Chat Completions 端点。 */
 export function openaiProvider(): Provider<"openai-completions"> {

@@ -17,11 +17,14 @@ export interface ProcessedFiles {
 export interface ProcessFileOptions {
 	/** 是否把图片缩到 2000x2000 以内，默认 true。 */
 	autoResizeImages?: boolean;
+	/** 是否禁用图片附件；true 时把图片当作不可用内容跳过。 */
+	blockImages?: boolean;
 }
 
 /** 逐个读取 `@file` 参数；空文件跳过，缺失或不可读时抛错。 */
 export async function processFileArguments(fileArgs: string[], options?: ProcessFileOptions): Promise<ProcessedFiles> {
 	const autoResizeImages = options?.autoResizeImages ?? true;
+	const blockImages = options?.blockImages ?? false;
 	let text = "";
 	const images: ImageContent[] = [];
 
@@ -39,6 +42,10 @@ export async function processFileArguments(fileArgs: string[], options?: Process
 
 		const mimeType = await detectSupportedImageMimeTypeFromFile(absolutePath);
 		if (mimeType) {
+			if (blockImages) {
+				text += `<file name="${absolutePath}">Image attachment blocked by settings</file>\n`;
+				continue;
+			}
 			const content = await readFile(absolutePath);
 			const processed = await processImage(content, mimeType, { autoResizeImages });
 			if (!processed.ok) {

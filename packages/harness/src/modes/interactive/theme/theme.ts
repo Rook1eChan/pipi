@@ -1,4 +1,6 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { ModelThinkingLevel } from "@pipi/llm";
 import {
 	type EditorTheme,
@@ -8,7 +10,20 @@ import {
 	type SettingsListTheme,
 } from "@pipi/tui";
 import { getAgentDir } from "../../../config.ts";
-import { BUILTIN_THEMES, type ColorValue, type ThemeJson } from "./theme-data.ts";
+import { stripBom } from "../../../utils/text.ts";
+
+// ============================================================================
+// Theme JSON
+// ============================================================================
+
+export type ColorValue = string | number;
+
+export interface ThemeJson {
+	name?: string;
+	colors: Record<string, ColorValue>;
+	vars?: Record<string, ColorValue>;
+	export?: { pageBg?: ColorValue; cardBg?: ColorValue; infoBg?: ColorValue };
+}
 
 // ============================================================================
 // Types
@@ -362,7 +377,11 @@ export class Theme {
 // Theme Loading
 // ============================================================================
 
-function getThemesDir(): string {
+function getBuiltinThemesDir(): string {
+	return path.dirname(fileURLToPath(import.meta.url));
+}
+
+function getUserThemesDir(): string {
 	return path.join(getAgentDir(), "themes");
 }
 
@@ -376,16 +395,32 @@ export interface ThemeInfo {
 }
 
 export function getAvailableThemesWithPaths(): ThemeInfo[] {
-	const themesDir = getThemesDir();
-	return Object.keys(BUILTIN_THEMES)
-		.map((name) => ({ name, path: path.join(themesDir, `${name}.json`) }))
-		.sort((a, b) => a.name.localeCompare(b.name));
+	const themes = new Map<string, string | undefined>();
+	const builtinDir = getBuiltinThemesDir();
+	for (const name of ["dark", "light"]) {
+		if (existsSync(path.join(builtinDir, `${name}.json`))) themes.set(name, path.join(builtinDir, `${name}.json`));
+	}
+	const userDir = getUserThemesDir();
+	if (existsSync(userDir)) {
+		for (const entry of readdirSync(userDir, { withFileTypes: true })) {
+			if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
+			themes.set(entry.name.slice(0, -".json".length), path.join(userDir, entry.name));
+		}
+	}
+	return Array.from(themes, ([name, themePath]) => ({ name, path: themePath })).sort((a, b) =>
+		a.name.localeCompare(b.name),
+	);
 }
 
 function loadThemeJson(name: string): ThemeJson {
-	const themeJson = BUILTIN_THEMES[name];
-	if (themeJson) {
-		return themeJson;
+	for (const directory of [getBuiltinThemesDir(), getUserThemesDir()]) {
+		const themePath = path.join(directory, `${name}.json`);
+		if (!existsSync(themePath)) continue;
+		try {
+			return JSON.parse(stripBom(readFileSync(themePath, "utf-8"))) as ThemeJson;
+		} catch (error) {
+			throw new Error(`Failed to load theme "${name}": ${error instanceof Error ? error.message : String(error)}`);
+		}
 	}
 	throw new Error(`Theme not found: ${name}`);
 }

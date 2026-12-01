@@ -107,10 +107,10 @@
 | 18 | 8 | 已生成 | 部分实现 |
 | 19 | 9 | 已生成 | 已实现 |
 | 20 | 9 | 已生成 | 已实现（`package-manager-cli.ts` 后置） |
-| 21 | 13 | 未生成 | 未开始 |
-| 22 | 39 | 未生成 | 未开始 |
-| 23 | 59 | 已生成 | 未开始 |
-| 24 | 36 | 未生成 | 未开始 |
+| 21 | 13 | 已生成 | 已实现 |
+| 22 | 39 | 已生成 | 已实现 |
+| 23 | 59 | 已生成 | 已验收 |
+| 24 | 36 | 已生成 | 已验收（第 17/19/20/22/23/25/26 项实现；第 18/21/24 项与原生/二进制舍弃） |
 
 ## 4. 逐文件登记
 
@@ -275,9 +275,9 @@
 | `latex.ts` | 1394 | 编辑器与组件 | 22 | 已登记 | 已生成 | 已实现 | 复现（文本降级） |
 | `layout-node.ts` | 51 | 终端与渲染内核 | 21 | 已登记 | 已生成 | 已实现 | 复现 |
 | `layout.ts` | 449 | 终端与渲染内核 | 21 | 已登记 | 未生成 | 未开始 | 后置（备用屏布局，课程 23） |
-| `native-modifiers.ts` | 13 | 原生模块 | 24 | 已登记 | 未生成 | 未开始 | 后置 |
-| `native-module-path.ts` | 31 | 原生模块 | 24 | 已登记 | 未生成 | 未开始 | 后置 |
-| `native-platform.ts` | 63 | 原生模块 | 24 | 已登记 | 未生成 | 未开始 | 后置 |
+| `native-modifiers.ts` | 13 | 原生模块 | 24 | 已登记 | 未生成 | 未开始 | 舍弃（D-103） |
+| `native-module-path.ts` | 31 | 原生模块 | 24 | 已登记 | 未生成 | 未开始 | 舍弃（D-103） |
+| `native-platform.ts` | 63 | 原生模块 | 24 | 已登记 | 未生成 | 未开始 | 舍弃（D-103） |
 | `stdin-buffer.ts` | 444 | 终端与渲染内核 | 21 | 已登记 | 已生成 | 已实现 | 复现 |
 | `terminal-colors.ts` | 73 | 终端与渲染内核 | 21 | 已登记 | 已生成 | 已实现 | 复现 |
 | `terminal-image.ts` | 696 | 终端图像 | 22 | 已登记 | 已生成 | 部分实现 | 后置（当前为能力占位） |
@@ -293,10 +293,10 @@
 
 | 文件或文件组 | 行数 | 模块 | 课程 | 分析状态 | 课程覆盖 | 复现状态 | 处理策略 |
 | --- | ---: | --- | --- | --- | --- | --- | --- |
-| `bun/cli.ts` | 4 | Bun 运行时适配 | 24 | 已登记 | 未生成 | 未开始 | 仅了解 |
-| `bun/restore-sandbox-env.ts` | 36 | Bun 运行时适配 | 24 | 已登记 | 未生成 | 未开始 | 仅了解 |
-| `bun/runtime-setup.ts` | 6 | Bun 运行时适配 | 24 | 已登记 | 未生成 | 未开始 | 仅了解 |
-| `bun/sandbox-env-setup.ts` | 4 | Bun 运行时适配 | 24 | 已登记 | 未生成 | 未开始 | 仅了解 |
+| `bun/cli.ts` | 4 | Bun 运行时适配 | 24 | 已登记 | 未生成 | 未开始 | 舍弃（D-103） |
+| `bun/restore-sandbox-env.ts` | 36 | Bun 运行时适配 | 24 | 已登记 | 未生成 | 未开始 | 舍弃（D-103） |
+| `bun/runtime-setup.ts` | 6 | Bun 运行时适配 | 24 | 已登记 | 未生成 | 未开始 | 舍弃（D-103） |
+| `bun/sandbox-env-setup.ts` | 4 | Bun 运行时适配 | 24 | 已登记 | 未生成 | 未开始 | 舍弃（D-103） |
 | `cli.ts` | 24 | CLI 启动 | 16 | 已登记 | 已生成 | 部分实现 | 复现（启动编排合并进 `startup.ts`） |
 | `cli/args.ts` | 426 | CLI 启动 | 16 | 已登记 | 已生成 | 已实现 | 复现 |
 | `cli/auth-check.ts` | 73 | CLI 启动 | 16 | 已登记 | 未生成 | 未开始 | 复现 |
@@ -502,10 +502,10 @@
 | 文件或文件组 | 行数 | 模块 | 课程 | 分析状态 | 课程覆盖 | 复现状态 | 处理策略 |
 | --- | ---: | --- | --- | --- | --- | --- | --- |
 | `docs-catalog.ts` | 61 | 评测 | 24 | 已登记 | 未生成 | 未开始 | 仅了解 |
-| `docs.eval.ts` | 71 | 评测 | 24 | 已登记 | 未生成 | 未开始 | 仅了解 |
+| `docs.eval.ts` | 71 | 评测 | 24 | 已登记 | 已生成 | 已实现 | 简化 |
 | `extensions.eval.ts` | 140 | 评测 | 24 | 已登记 | 未生成 | 未开始 | 仅了解 |
-| `pi-harness.ts` | 261 | 评测 | 24 | 已登记 | 未生成 | 未开始 | 仅了解 |
-| `smoke.eval.ts` | 17 | 评测 | 24 | 已登记 | 未生成 | 未开始 | 仅了解 |
+| `pi-harness.ts` | 261 | 评测 | 24 | 已登记 | 已实现等价适配 | 已实现 | 简化 |
+| `smoke.eval.ts` | 17 | 评测 | 24 | 已登记 | 已生成 | 已实现 | 原样实现 |
 | `vitest-evals/artifacts.ts` | 113 | 评测 | 24 | 已登记 | 未生成 | 未开始 | 仅了解 |
 | `vitest-evals/harness-table.ts` | 193 | 评测 | 24 | 已登记 | 未生成 | 未开始 | 仅了解 |
 | `vitest-evals/reporter.ts` | 111 | 评测 | 24 | 已登记 | 未生成 | 未开始 | 仅了解 |
@@ -683,39 +683,39 @@
 | `scripts/agent-treeshake-smoke-entry.ts` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/auto-pi.sh` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/browser-smoke-entry.ts` | 逐文件 | 24 | 构建/发布设施 |
-| `scripts/build-binaries.sh` | 逐文件 | 24 | 构建/发布设施 |
-| `scripts/build-coding-agent-bundle.mjs` | 逐文件 | 24 | 构建/发布设施 |
+| `scripts/build-binaries.sh` | 逐文件 | 24 | 构建/发布设施（舍弃，D-103） |
+| `scripts/build-coding-agent-bundle.mjs` | 逐文件 | 24 | 构建/发布设施（已实现等价 bundle 脚本） |
 | `scripts/check-browser-smoke.mjs` | 逐文件 | 24 | 构建/发布设施 |
-| `scripts/check-entry-graphs.mjs` | 逐文件 | 24 | 构建/发布设施 |
-| `scripts/check-pinned-deps.mjs` | 逐文件 | 24 | 构建/发布设施 |
-| `scripts/check-runtime-deps.mjs` | 逐文件 | 24 | 构建/发布设施 |
+| `scripts/check-entry-graphs.mjs` | 逐文件 | 24 | 构建/发布设施（已实现） |
+| `scripts/check-pinned-deps.mjs` | 逐文件 | 24 | 构建/发布设施（已实现） |
+| `scripts/check-runtime-deps.mjs` | 逐文件 | 24 | 构建/发布设施（已实现） |
 | `scripts/check-runtime-deps.test.mjs` | 逐文件 | 24 | 构建/发布设施 |
-| `scripts/check-ts-relative-imports.mjs` | 逐文件 | 24 | 构建/发布设施 |
-| `scripts/coding-agent-consumer.mjs` | 逐文件 | 24 | 构建/发布设施 |
+| `scripts/check-ts-relative-imports.mjs` | 逐文件 | 24 | 构建/发布设施（已实现） |
+| `scripts/coding-agent-consumer.mjs` | 逐文件 | 24 | 构建/发布设施（已实现） |
 | `scripts/coding-agent-consumer.test.mjs` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/cost.ts` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/create-source-archive.sh` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/diff-model-catalog.mjs` | 逐文件 | 18 | 构建/发布设施 |
 | `scripts/edit-tool-stats.mjs` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/generate-coding-agent-install-lock.mjs` | 逐文件 | 24 | 构建/发布设施 |
-| `scripts/generate-coding-agent-shrinkwrap.mjs` | 逐文件 | 24 | 构建/发布设施 |
+| `scripts/generate-coding-agent-shrinkwrap.mjs` | 逐文件 | 24 | 构建/发布设施（已实现等价脚本） |
 | `scripts/generate-thinking-capabilities.mjs` | 逐文件 | 18 | 构建/发布设施 |
-| `scripts/local-release.mjs` | 逐文件 | 24 | 构建/发布设施 |
-| `scripts/package-workspaces.mjs` | 逐文件 | 24 | 构建/发布设施 |
+| `scripts/local-release.mjs` | 逐文件 | 24 | 构建/发布设施（已实现） |
+| `scripts/package-workspaces.mjs` | 逐文件 | 24 | 构建/发布设施（已实现） |
 | `scripts/profile-coding-agent-node.mjs` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/publish-model-catalog.mjs` | 逐文件 | 18 | 构建/发布设施 |
 | `scripts/publish-release-announcement.mjs` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/publish-release-announcement.test.mjs` | 逐文件 | 24 | 构建/发布设施 |
-| `scripts/publish.mjs` | 逐文件 | 24 | 构建/发布设施 |
+| `scripts/publish.mjs` | 逐文件 | 24 | 构建/发布设施（已实现） |
 | `scripts/read-tool-stats.mjs` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/release-notes.mjs` | 逐文件 | 24 | 构建/发布设施 |
-| `scripts/release-packages.mjs` | 逐文件 | 24 | 构建/发布设施 |
-| `scripts/release.mjs` | 逐文件 | 24 | 构建/发布设施 |
+| `scripts/release-packages.mjs` | 逐文件 | 24 | 构建/发布设施（已实现） |
+| `scripts/release.mjs` | 逐文件 | 24 | 构建/发布设施（已实现） |
 | `scripts/repro-5893-wsl-bash.mjs` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/session-context-stats.mjs` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/session-transcripts.ts` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/stats.ts` | 逐文件 | 24 | 构建/发布设施 |
-| `scripts/sync-versions.js` | 逐文件 | 24 | 构建/发布设施 |
+| `scripts/sync-versions.js` | 逐文件 | 24 | 构建/发布设施（已实现） |
 | `scripts/sync-versions.test.mjs` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/tool-stats.ts` | 逐文件 | 24 | 构建/发布设施 |
 | `scripts/update-source-imports-to-ts.sh` | 逐文件 | 24 | 构建/发布设施 |
@@ -724,8 +724,8 @@
 
 | 内容 | 粒度 | 课程 | 处理方式 |
 | --- | --- | --- | --- |
-| `packages/tui/native/` | 18 个文件（darwin/linux/win32 的剪贴板与终端辅助） | 24 | 按说明处理 |
-| `.github/workflows/` | 7 个 workflow：approve-contributor.yml, ci.yml, issue-gate.yml, issue-triage-labels.yml, npm-audit.yml, pr-gate.yml, remove-inprogress-on-close.yml | 24 | 按说明处理 |
+| `packages/tui/native/` | 18 个文件（darwin/linux/win32 的剪贴板与终端辅助） | 24 | 舍弃（D-103） |
+| `.github/workflows/` | 上游 workflow 组（ci、build-binaries、npm-audit、贡献者门禁等） | 24 | pipi 已实现 `ci.yml`、`release.yml`、`npm-audit.yml`；二进制与公告 workflow 舍弃（D-103），贡献者门禁舍弃（D-104） |
 | `.gitattributes` | 根级配置/脚本 | 01 | 按说明处理 |
 | `.gitignore` | 根级配置/脚本 | 01 | 按说明处理 |
 | `.npmrc` | 根级配置/脚本 | 01 | 按说明处理 |

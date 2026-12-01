@@ -1,0 +1,16 @@
+{
+	"openai-completions": {
+		"gpt-4.1-mini": {
+			"id": "gpt-4.1-mini",
+			"name": "GPT-4.1 mini",
+			"api": "openai-completions",
+			"provider": "openai",
+			"baseUrl": "https://api.openai.com/v1",
+			"reasoning": false,
+			"input": ["text", "image"],
+			"cost": { "input": 0.4, "output": 1.6, "cacheRead": 0.1, "cacheWrite": 0 },
+			"contextWindow": 1047576,
+			"maxTokens": 32768
+		}
+	}
+}

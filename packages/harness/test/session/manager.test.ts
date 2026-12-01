@@ -43,6 +43,17 @@ function assistant(text: string): AssistantMessage {
 }
 
 describe("SessionManager persistence", () => {
+	it("increments the revision when entries change", async () => {
+		const dir = await tempDir();
+		const manager = new SessionManager(dir, { sessionDir: dir });
+		const initial = manager.getRevision();
+		manager.appendMessage(user("hi"));
+		expect(manager.getRevision()).toBeGreaterThan(initial);
+		const afterAppend = manager.getRevision();
+		manager.newSession();
+		expect(manager.getRevision()).toBeGreaterThan(afterAppend);
+	});
+
 	it("defers file creation until the first assistant message", async () => {
 		const dir = await tempDir();
 		const manager = new SessionManager(dir, { sessionDir: dir });
