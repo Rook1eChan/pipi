@@ -45,7 +45,7 @@
 - 新增技能加载 `loadSkills`：`SKILL.md`、根目录 `.md`、名称回退父目录名、warning 后继续加载、同名冲突诊断。
 - 新增命令模板 `loadPromptTemplates`、`parseCommandArgs`、`substituteArgs`、`expandPromptTemplate`。
 - 新增 `ResourceLoader`：构造为空、`reload()` 装载、`extendResources()` 增量追加，含 `loadExtensions` 接缝、override、来源标记与 `SYSTEM.md` / `APPEND_SYSTEM.md` 发现。
-- 新增 `minimatch@10.2.5`，用于资源启用模式匹配。
+- 新增 `minimatch@11.0.9`，用于资源启用模式匹配。
 
 - 新增 `compaction` 模块：token 估算、切点、结构化摘要、split turn 与文件清单。
 - 新增分支摘要：收集被放弃的路径、按预算裁剪、生成 `branch_summary`。
@@ -123,6 +123,7 @@
 - `+path` / `-path` 精确匹配现在覆盖 `SKILL.md` 的父目录，与原项目一致。
 - resolver 对缺失的 settings 条目改为静默跳过；只有 loader 的 `additional*` 路径会报 error。
 - 系统提示与项目规则读取失败时恢复 `console.error` warning。
+- 升级 `minimatch` 到 11.0.9，修复 GHSA-g3hv-75wg-m249 与 GHSA-c859-jr93-m5j4；glob 展开超过 100,000 个模式时直接报错，不再持续占用 CPU 与内存。
 
 ### Removed
 
